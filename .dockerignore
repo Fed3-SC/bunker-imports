@@ -1,0 +1,17 @@
+node_modules/
+.git/
+.gitignore
+.env
+.env.local
+.env.production
+logs/*
+!logs/.gitkeep
+uploads/*
+!uploads/.gitkeep
+coverage/
+tests/
+.mocharc.js
+*.tmp
+*.log
+.DS_Store
+Thumbs.db

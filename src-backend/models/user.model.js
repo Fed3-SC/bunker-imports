@@ -11,6 +11,20 @@ const addressSchema = new mongoose.Schema({
   postalCode: { type: String, default: '' }
 }, { _id: false });
 
+const documentSchema = new mongoose.Schema({
+  originalName: { type: String, required: true },
+  filename: { type: String, required: true },
+  path: { type: String, required: true },
+  mimetype: { type: String, required: true },
+  size: { type: Number, required: true },
+  documentType: {
+    type: String,
+    enum: ['identification', 'address_proof', 'tax_id', 'license', 'other'],
+    required: true
+  },
+  uploadedAt: { type: Date, default: Date.now }
+}, { _id: true });
+
 const userSchema = new mongoose.Schema({
   name: {
     type: String,
@@ -47,7 +61,8 @@ const userSchema = new mongoose.Schema({
     enum: ['active', 'inactive'],
     default: 'active'
   },
-  address: { type: addressSchema, default: () => ({}) }
+  address: { type: addressSchema, default: () => ({}) },
+  documents: { type: [documentSchema], default: [] }
 }, {
   timestamps: true
 });

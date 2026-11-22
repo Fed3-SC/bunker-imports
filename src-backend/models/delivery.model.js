@@ -3,6 +3,16 @@
 const mongoose = require('mongoose');
 const { DELIVERY_STATUS, PRIORITY, SHIPPING_METHODS } = require('../constants');
 
+const deliveryReceiptSchema = new mongoose.Schema({
+  originalName: { type: String, required: true },
+  filename: { type: String, required: true },
+  path: { type: String, required: true },
+  mimetype: { type: String, required: true },
+  size: { type: Number, required: true },
+  documentType: { type: String, default: 'delivery_receipt' },
+  uploadedAt: { type: Date, default: Date.now }
+}, { _id: true });
+
 const deliverySchema = new mongoose.Schema({
   order: {
     type: mongoose.Schema.Types.ObjectId,
@@ -43,6 +53,7 @@ const deliverySchema = new mongoose.Schema({
   assignedAt: { type: Date, default: null },
   dispatchedAt: { type: Date, default: null },
   deliveredAt: { type: Date, default: null },
+  receipts: { type: [deliveryReceiptSchema], default: [] },
   notes: { type: String, default: '' }
 }, {
   timestamps: true

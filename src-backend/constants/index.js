@@ -114,6 +114,17 @@ const FRAGRANCE_FAMILIES = Object.freeze([
   'Acuático Marino'
 ]);
 
+// ─── TIPOS DE DOCUMENTOS Y COMPROBANTES (MÓDULO 7) ───────────
+const DOCUMENT_TYPES = Object.freeze({
+  IDENTIFICATION: 'identification',
+  ADDRESS_PROOF: 'address_proof',
+  TAX_ID: 'tax_id',
+  LICENSE: 'license',
+  DELIVERY_RECEIPT: 'delivery_receipt',
+  PAYMENT_RECEIPT: 'payment_receipt',
+  OTHER: 'other'
+});
+
 module.exports = {
   ROLES,
   PRODUCT_STATUS,
@@ -127,5 +138,6 @@ module.exports = {
   SHIPPING_METHOD_LABELS,
   PAYMENT_STATUS,
   GENDERS,
-  FRAGRANCE_FAMILIES
+  FRAGRANCE_FAMILIES,
+  DOCUMENT_TYPES
 };

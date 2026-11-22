@@ -114,6 +114,34 @@ const swaggerDefinition = {
           priority: { type: 'string', example: 'NORMAL' }
         }
       },
+      DocumentMetadata: {
+        type: 'object',
+        properties: {
+          originalName: { type: 'string', example: 'dni-frente.jpg' },
+          filename: { type: 'string', example: 'identification-1700000000-a1b2c3.jpg' },
+          path: { type: 'string', example: 'uploads/users/identification-1700000000-a1b2c3.jpg' },
+          mimetype: { type: 'string', example: 'image/jpeg' },
+          size: { type: 'integer', example: 1048576 },
+          documentType: {
+            type: 'string',
+            enum: ['identification', 'address_proof', 'tax_id', 'license', 'payment_receipt', 'delivery_receipt', 'other'],
+            example: 'identification'
+          },
+          uploadedAt: { type: 'string', format: 'date-time' }
+        }
+      },
+      PaginationMetadata: {
+        type: 'object',
+        properties: {
+          page: { type: 'integer', example: 1 },
+          limit: { type: 'integer', example: 10 },
+          total: { type: 'integer', example: 45 },
+          totalPages: { type: 'integer', example: 5 },
+          hasNextPage: { type: 'boolean', example: true },
+          hasPrevPage: { type: 'boolean', example: false },
+          results: { type: 'integer', example: 10 }
+        }
+      },
       SuccessResponse: {
         type: 'object',
         properties: {
@@ -290,6 +318,154 @@ const swaggerDefinition = {
         tags: ['Logger'],
         summary: 'Probar emisión de logs en los 6 niveles (debug, http, info, warning, error, fatal)',
         responses: { 200: { description: 'Prueba completada' } }
+      }
+    },
+    '/api/users/{id}/documents': {
+      post: {
+        tags: ['Users'],
+        summary: 'Cargar documento asociado a un usuario (Multer - Módulo 7)',
+        security: [{ BearerAuth: [] }],
+        parameters: [
+          { name: 'id', in: 'path', required: true, schema: { type: 'string' }, description: 'ID del usuario' }
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            'multipart/form-data': {
+              schema: {
+                type: 'object',
+                required: ['document'],
+                properties: {
+                  document: {
+                    type: 'string',
+                    format: 'binary',
+                    description: 'Archivo (PDF, JPG, PNG o WEBP, máx 5MB)'
+                  },
+                  documentType: {
+                    type: 'string',
+                    enum: ['identification', 'address_proof', 'tax_id', 'license', 'other'],
+                    default: 'identification',
+                    description: 'Tipo de documento a clasificar'
+                  }
+                }
+              }
+            }
+          }
+        },
+        responses: {
+          200: { description: 'Documento subido y asociado exitosamente' },
+          400: { description: 'Archivo faltante, tipo inválido o tamaño superado' },
+          404: { description: 'Usuario no encontrado' }
+        }
+      },
+      get: {
+        tags: ['Users'],
+        summary: 'Listar documentos de un usuario',
+        security: [{ BearerAuth: [] }],
+        parameters: [
+          { name: 'id', in: 'path', required: true, schema: { type: 'string' }, description: 'ID del usuario' }
+        ],
+        responses: {
+          200: { description: 'Lista de metadatos de documentos' }
+        }
+      }
+    },
+    '/api/orders/{id}/receipt': {
+      post: {
+        tags: ['Orders'],
+        summary: 'Cargar comprobante de pago o transferencia de pedido (Multer - Módulo 7)',
+        parameters: [
+          { name: 'id', in: 'path', required: true, schema: { type: 'string' }, description: 'ID o código del pedido' }
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            'multipart/form-data': {
+              schema: {
+                type: 'object',
+                required: ['receipt'],
+                properties: {
+                  receipt: {
+                    type: 'string',
+                    format: 'binary',
+                    description: 'Comprobante (PDF, JPG, PNG o WEBP, máx 5MB)'
+                  },
+                  documentType: {
+                    type: 'string',
+                    default: 'payment_receipt'
+                  }
+                }
+              }
+            }
+          }
+        },
+        responses: {
+          200: { description: 'Comprobante subido y asociado exitosamente' },
+          400: { description: 'Archivo requerido o formato inválido' },
+          404: { description: 'Pedido no encontrado' }
+        }
+      }
+    },
+    '/api/deliveries/{id}/receipt': {
+      post: {
+        tags: ['Deliveries'],
+        summary: 'Cargar comprobante o remito de entrega (Multer - Módulo 7)',
+        security: [{ BearerAuth: [] }],
+        parameters: [
+          { name: 'id', in: 'path', required: true, schema: { type: 'string' }, description: 'ID de la entrega' }
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            'multipart/form-data': {
+              schema: {
+                type: 'object',
+                required: ['receipt'],
+                properties: {
+                  receipt: {
+                    type: 'string',
+                    format: 'binary',
+                    description: 'Comprobante de entrega (PDF, JPG, PNG o WEBP, máx 5MB)'
+                  },
+                  documentType: {
+                    type: 'string',
+                    default: 'delivery_receipt'
+                  }
+                }
+              }
+            }
+          }
+        },
+        responses: {
+          200: { description: 'Comprobante de entrega asociado exitosamente' },
+          400: { description: 'Archivo requerido o formato inválido' },
+          404: { description: 'Entrega no encontrada' }
+        }
+      }
+    },
+    '/api/health': {
+      get: {
+        tags: ['Health'],
+        summary: 'Health check del sistema (Módulo 8)',
+        responses: {
+          200: {
+            description: 'Estado operativo del servicio',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    status: { type: 'string', example: 'success' },
+                    message: { type: 'string', example: 'Bunker Imports API operativa' },
+                    environment: { type: 'string', example: 'development' },
+                    uptime: { type: 'string', example: '124s' },
+                    timestamp: { type: 'string', format: 'date-time' }
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     }
   }

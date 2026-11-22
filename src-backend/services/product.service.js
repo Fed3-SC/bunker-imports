@@ -5,14 +5,14 @@ const CustomError = require('../errors/CustomError');
 const logger = require('../logger/logger');
 
 const productService = {
-  // Catálogo público (sin costPrice)
-  async getAll(filters = {}) {
-    return productRepository.findAll(filters);
+  // Catálogo público (sin costPrice) con paginación
+  async getAll(filters = {}, pagination = {}) {
+    return productRepository.findAll(filters, pagination);
   },
 
-  // Lista admin (incluye costPrice)
-  async getAllAdmin() {
-    return productRepository.findAllAdmin();
+  // Lista admin (incluye costPrice) con paginación
+  async getAllAdmin(filters = {}, pagination = {}) {
+    return productRepository.findAllAdmin(filters, pagination);
   },
 
   async getById(id) {

@@ -7,13 +7,35 @@ const orderController = {
     try {
       const filters = {
         status: req.query.status,
-        user: req.query.user
+        user: req.query.user,
+        paymentMethod: req.query.paymentMethod
       };
-      const orders = await orderService.getAll(filters);
+      const { page, limit } = req.query;
+      const result = await orderService.getAll(filters, { page, limit });
+      const items = Array.isArray(result) ? result : result.results;
+      const pagination = Array.isArray(result)
+        ? { page: 1, limit: items.length, total: items.length, totalPages: 1, hasNextPage: false, hasPrevPage: false, results: items.length }
+        : {
+            page: result.page,
+            limit: result.limit,
+            total: result.total,
+            totalPages: result.totalPages,
+            hasNextPage: result.hasNextPage,
+            hasPrevPage: result.hasPrevPage,
+            results: items.length
+          };
+
       res.status(200).json({
         status: 'success',
-        count: orders.length,
-        data: orders
+        count: items.length,
+        data: items,
+        page: pagination.page,
+        limit: pagination.limit,
+        total: pagination.total,
+        totalPages: pagination.totalPages,
+        hasNextPage: pagination.hasNextPage,
+        hasPrevPage: pagination.hasPrevPage,
+        pagination
       });
     } catch (error) {
       next(error);
@@ -83,6 +105,37 @@ const orderController = {
         status: 'success',
         message: 'Estado del pedido actualizado exitosamente',
         data: order
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  // Cargar comprobante de pago/transferencia del pedido (Módulo 7)
+  async uploadReceipt(req, res, next) {
+    try {
+      const { id } = req.params;
+      const { documentType } = req.body;
+      const result = await orderService.uploadReceipt(id, req.file, documentType);
+      res.status(200).json({
+        status: 'success',
+        message: 'Comprobante subido y asociado correctamente al pedido',
+        data: result
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  // Listar comprobantes de un pedido
+  async getReceipts(req, res, next) {
+    try {
+      const { id } = req.params;
+      const receipts = await orderService.getReceipts(id);
+      res.status(200).json({
+        status: 'success',
+        count: receipts.length,
+        data: receipts
       });
     } catch (error) {
       next(error);

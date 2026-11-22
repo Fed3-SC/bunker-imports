@@ -8,8 +8,8 @@ const { DELIVERY_STATUS, PRIORITY, ROLES } = require('../constants');
 const logger = require('../logger/logger');
 
 const deliveryService = {
-  async getAll() {
-    return deliveryRepository.findAll();
+  async getAll(filters = {}, pagination = {}) {
+    return deliveryRepository.findAll(filters, pagination);
   },
 
   async getById(id) {
@@ -93,6 +93,48 @@ const deliveryService = {
     const updated = await deliveryRepository.updateById(deliveryId, updates);
     logger.info(`Estado de entrega ${deliveryId} actualizado a: ${newStatus}`);
     return updated;
+  },
+
+  // Cargar comprobante de entrega o remito firmado (Módulo 7)
+  async uploadReceipt(deliveryId, file, documentType) {
+    if (!file) {
+      throw new CustomError('FILE_REQUIRED');
+    }
+
+    const delivery = await deliveryRepository.findById(deliveryId);
+    if (!delivery) {
+      throw new CustomError('DELIVERY_NOT_FOUND');
+    }
+
+    const type = documentType || 'delivery_receipt';
+    const relativePath = file.path.replace(/\\/g, '/');
+
+    const receiptMetadata = {
+      originalName: file.originalname,
+      filename: file.filename,
+      path: relativePath,
+      mimetype: file.mimetype,
+      size: file.size,
+      documentType: type,
+      uploadedAt: new Date()
+    };
+
+    const updatedDelivery = await deliveryRepository.addReceipt(deliveryId, receiptMetadata);
+    logger.info(`Comprobante de entrega registrado para entrega ${delivery.trackingCode || deliveryId}: ${file.filename} (${type})`);
+
+    return {
+      delivery: updatedDelivery,
+      receipt: receiptMetadata
+    };
+  },
+
+  // Obtener comprobantes de una entrega
+  async getReceipts(deliveryId) {
+    const delivery = await deliveryRepository.findById(deliveryId);
+    if (!delivery) {
+      throw new CustomError('DELIVERY_NOT_FOUND');
+    }
+    return delivery.receipts || [];
   }
 };
 

@@ -17,11 +17,32 @@ const productController = {
         sort: req.query.sort
       };
 
-      const products = await productService.getAll(filters);
+      const { page, limit } = req.query;
+      const result = await productService.getAll(filters, { page, limit });
+      const items = Array.isArray(result) ? result : result.results;
+      const pagination = Array.isArray(result)
+        ? { page: 1, limit: items.length, total: items.length, totalPages: 1, hasNextPage: false, hasPrevPage: false, results: items.length }
+        : {
+            page: result.page,
+            limit: result.limit,
+            total: result.total,
+            totalPages: result.totalPages,
+            hasNextPage: result.hasNextPage,
+            hasPrevPage: result.hasPrevPage,
+            results: items.length
+          };
+
       res.status(200).json({
         status: 'success',
-        count: products.length,
-        data: products
+        count: items.length,
+        data: items,
+        page: pagination.page,
+        limit: pagination.limit,
+        total: pagination.total,
+        totalPages: pagination.totalPages,
+        hasNextPage: pagination.hasNextPage,
+        hasPrevPage: pagination.hasPrevPage,
+        pagination
       });
     } catch (error) {
       next(error);
@@ -30,11 +51,32 @@ const productController = {
 
   async getAllAdmin(req, res, next) {
     try {
-      const products = await productService.getAllAdmin();
+      const { page, limit } = req.query;
+      const result = await productService.getAllAdmin({}, { page, limit });
+      const items = Array.isArray(result) ? result : result.results;
+      const pagination = Array.isArray(result)
+        ? { page: 1, limit: items.length, total: items.length, totalPages: 1, hasNextPage: false, hasPrevPage: false, results: items.length }
+        : {
+            page: result.page,
+            limit: result.limit,
+            total: result.total,
+            totalPages: result.totalPages,
+            hasNextPage: result.hasNextPage,
+            hasPrevPage: result.hasPrevPage,
+            results: items.length
+          };
+
       res.status(200).json({
         status: 'success',
-        count: products.length,
-        data: products
+        count: items.length,
+        data: items,
+        page: pagination.page,
+        limit: pagination.limit,
+        total: pagination.total,
+        totalPages: pagination.totalPages,
+        hasNextPage: pagination.hasNextPage,
+        hasPrevPage: pagination.hasPrevPage,
+        pagination
       });
     } catch (error) {
       next(error);

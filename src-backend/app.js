@@ -38,6 +38,10 @@ app.use('/api', routes);
 const projectRoot = path.join(__dirname, '..');
 app.use(express.static(projectRoot));
 
+// Servir archivos cargados (uploads)
+const uploadsPath = path.join(projectRoot, 'uploads');
+app.use('/uploads', express.static(uploadsPath));
+
 // Middleware para rutas inexistentes y middleware global de errores
 app.use(notFoundHandler);
 app.use(errorHandler);

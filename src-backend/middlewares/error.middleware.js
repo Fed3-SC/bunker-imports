@@ -34,6 +34,18 @@ function errorHandler(err, req, res, next) {
     statusCode = 401;
     code = 'TOKEN_EXPIRED';
     message = 'El token de sesión ha expirado.';
+  } else if (err.name === 'MulterError') {
+    statusCode = 400;
+    if (err.code === 'LIMIT_FILE_SIZE') {
+      code = 'FILE_TOO_LARGE';
+      message = 'El archivo excede el tamaño máximo permitido (5MB).';
+    } else if (err.code === 'LIMIT_UNEXPECTED_FILE') {
+      code = 'INVALID_FIELD_NAME';
+      message = `Campo de archivo no reconocido: ${err.field}.`;
+    } else {
+      code = 'UPLOAD_ERROR';
+      message = `Error en la carga de archivo: ${err.message}`;
+    }
   }
 
   // Registrar en Winston

@@ -8,8 +8,8 @@ const { ORDER_STATUS, PAYMENT_METHODS, PAYMENT_STATUS, SHIPPING_METHODS, DELIVER
 const logger = require('../logger/logger');
 
 const orderService = {
-  async getAll(filters = {}) {
-    return orderRepository.findAll(filters);
+  async getAll(filters = {}, pagination = {}) {
+    return orderRepository.findAll(filters, pagination);
   },
 
   async getById(id) {
@@ -172,6 +172,65 @@ const orderService = {
     const updated = await orderRepository.updateById(id, { status: newStatus });
     logger.info(`Estado del pedido ${order.orderCode} actualizado a: ${newStatus}`);
     return updated;
+  },
+
+  // Cargar comprobante de pago/transferencia del pedido (Módulo 7)
+  async uploadReceipt(orderIdentifier, file, documentType) {
+    if (!file) {
+      throw new CustomError('FILE_REQUIRED');
+    }
+
+    let order = null;
+    const isObjectId = /^[0-9a-fA-F]{24}$/.test(orderIdentifier);
+    if (isObjectId) {
+      order = await orderRepository.findById(orderIdentifier);
+    }
+    if (!order) {
+      order = await orderRepository.findByCode(orderIdentifier);
+    }
+
+    if (!order) {
+      throw new CustomError('ORDER_NOT_FOUND');
+    }
+
+    const type = documentType || 'payment_receipt';
+    const relativePath = file.path.replace(/\\/g, '/');
+
+    const receiptMetadata = {
+      originalName: file.originalname,
+      filename: file.filename,
+      path: relativePath,
+      mimetype: file.mimetype,
+      size: file.size,
+      documentType: type,
+      uploadedAt: new Date()
+    };
+
+    const updatedOrder = await orderRepository.addReceipt(order._id, receiptMetadata);
+    logger.info(`Comprobante cargado para pedido ${order.orderCode}: ${file.filename} (${type})`);
+
+    return {
+      order: updatedOrder,
+      receipt: receiptMetadata
+    };
+  },
+
+  // Obtener comprobantes de un pedido
+  async getReceipts(orderIdentifier) {
+    let order = null;
+    const isObjectId = /^[0-9a-fA-F]{24}$/.test(orderIdentifier);
+    if (isObjectId) {
+      order = await orderRepository.findById(orderIdentifier);
+    }
+    if (!order) {
+      order = await orderRepository.findByCode(orderIdentifier);
+    }
+
+    if (!order) {
+      throw new CustomError('ORDER_NOT_FOUND');
+    }
+
+    return order.receipts || [];
   }
 };
 

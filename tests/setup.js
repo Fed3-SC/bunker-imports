@@ -1,16 +1,37 @@
 'use strict';
 
 const mongoose = require('mongoose');
+const fs = require('fs');
+const path = require('path');
 const { MongoMemoryServer } = require('mongodb-memory-server');
 const jwt = require('jsonwebtoken');
 const config = require('../src-backend/config/env.config');
 const User = require('../src-backend/models/user.model');
 const { ROLES } = require('../src-backend/constants');
+const { CATEGORY_DIRS } = require('../src-backend/config/multer.config');
 
 let mongoServer;
 
+function cleanUploadsDir() {
+  try {
+    Object.values(CATEGORY_DIRS).forEach(dir => {
+      if (fs.existsSync(dir)) {
+        const files = fs.readdirSync(dir);
+        files.forEach(f => {
+          if (f !== '.gitkeep') {
+            fs.unlinkSync(path.join(dir, f));
+          }
+        });
+      }
+    });
+  } catch (err) {
+    // Ignorar si no existe
+  }
+}
+
 before(async function () {
   this.timeout(20000);
+  cleanUploadsDir();
   mongoServer = await MongoMemoryServer.create();
   const uri = mongoServer.getUri();
 
@@ -19,6 +40,7 @@ before(async function () {
 
 after(async function () {
   this.timeout(10000);
+  cleanUploadsDir();
   if (mongoose.connection.readyState !== 0) {
     await mongoose.disconnect();
   }

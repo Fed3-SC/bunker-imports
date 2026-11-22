@@ -52,9 +52,9 @@ const userService = {
     return { user, token };
   },
 
-  // Obtener todos los usuarios
-  async getAll() {
-    return userRepository.findAll();
+  // Obtener todos los usuarios con soporte de filtros y paginación
+  async getAll(filters = {}, pagination = {}) {
+    return userRepository.findAll(filters, pagination);
   },
 
   // Obtener usuario por ID
@@ -62,6 +62,51 @@ const userService = {
     const user = await userRepository.findById(id);
     if (!user) throw new CustomError('USER_NOT_FOUND');
     return user;
+  },
+
+  // Cargar documento de usuario (Módulo 7)
+  async uploadDocument(userId, file, documentType) {
+    if (!file) {
+      throw new CustomError('FILE_REQUIRED');
+    }
+
+    const user = await userRepository.findById(userId);
+    if (!user) {
+      throw new CustomError('USER_NOT_FOUND');
+    }
+
+    const allowedTypes = ['identification', 'address_proof', 'tax_id', 'license', 'other'];
+    const type = (documentType || 'identification').toLowerCase();
+    if (!allowedTypes.includes(type)) {
+      throw new CustomError('INVALID_DOCUMENT_TYPE', `Tipo de documento inválido. Permitidos: ${allowedTypes.join(', ')}`);
+    }
+
+    const relativePath = file.path.replace(/\\/g, '/');
+
+    const docMetadata = {
+      originalName: file.originalname,
+      filename: file.filename,
+      path: relativePath,
+      mimetype: file.mimetype,
+      size: file.size,
+      documentType: type,
+      uploadedAt: new Date()
+    };
+
+    const updatedUser = await userRepository.addDocument(userId, docMetadata);
+    logger.info(`Documento cargado exitosamente para usuario ${user.email}: ${file.filename} (${type})`);
+
+    return {
+      user: updatedUser,
+      document: docMetadata
+    };
+  },
+
+  // Obtener documentos de un usuario
+  async getDocuments(userId) {
+    const user = await userRepository.findById(userId);
+    if (!user) throw new CustomError('USER_NOT_FOUND');
+    return user.documents || [];
   },
 
   // Actualizar usuario

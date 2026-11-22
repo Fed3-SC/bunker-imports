@@ -3,8 +3,8 @@
 const Product = require('../models/product.model');
 
 const productRepository = {
-  // Obtener todos (sin costPrice)
-  async findAll(filters = {}) {
+  // Obtener todos (sin costPrice) con soporte de paginación
+  async findAll(filters = {}, pagination = {}) {
     const query = {};
     if (filters.status) query.status = filters.status;
     if (filters.brand) query.brand = filters.brand;
@@ -37,12 +37,54 @@ const productRepository = {
     };
     const sort = sortMap[filters.sortBy] || { featured: -1, createdAt: -1 };
 
-    return Product.find(query).sort(sort);
+    const total = await Product.countDocuments(query);
+    const page = Math.max(1, parseInt(pagination.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(pagination.limit, 10) || 50));
+    const skip = (page - 1) * limit;
+    const totalPages = Math.ceil(total / limit) || 1;
+
+    let mongoQuery = Product.find(query).sort(sort);
+    if (pagination.page || pagination.limit) {
+      const results = await mongoQuery.skip(skip).limit(limit);
+      return {
+        results,
+        total,
+        page,
+        limit,
+        totalPages,
+        hasNextPage: page < totalPages,
+        hasPrevPage: page > 1
+      };
+    }
+
+    const results = await mongoQuery;
+    return results;
   },
 
   // Obtener todos para admin (incluye costPrice y inactivos)
-  async findAllAdmin() {
-    return Product.find().sort({ createdAt: -1 }).select('+costPrice');
+  async findAllAdmin(filters = {}, pagination = {}) {
+    const total = await Product.countDocuments();
+    const page = Math.max(1, parseInt(pagination.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(pagination.limit, 10) || 50));
+    const skip = (page - 1) * limit;
+    const totalPages = Math.ceil(total / limit) || 1;
+
+    let mongoQuery = Product.find().sort({ createdAt: -1 }).select('+costPrice');
+    if (pagination.page || pagination.limit) {
+      const results = await mongoQuery.skip(skip).limit(limit);
+      return {
+        results,
+        total,
+        page,
+        limit,
+        totalPages,
+        hasNextPage: page < totalPages,
+        hasPrevPage: page > 1
+      };
+    }
+
+    const results = await mongoQuery;
+    return results;
   },
 
   async findById(id) {

@@ -116,6 +116,38 @@ const ERROR_DICTIONARY = {
     status: 403
   },
 
+  // ─── Carga de Archivos y Documentos (Módulo 7) ───
+  FILE_REQUIRED: {
+    code: 'FILE_REQUIRED',
+    message: 'Se requiere un archivo para esta operación.',
+    status: 400
+  },
+  INVALID_FILE_TYPE: {
+    code: 'INVALID_FILE_TYPE',
+    message: 'Tipo de archivo no permitido. Solo se aceptan imágenes (JPG, JPEG, PNG, WEBP) o documentos PDF.',
+    status: 400
+  },
+  FILE_TOO_LARGE: {
+    code: 'FILE_TOO_LARGE',
+    message: 'El archivo excede el tamaño máximo permitido (5MB).',
+    status: 400
+  },
+  INVALID_DOCUMENT_TYPE: {
+    code: 'INVALID_DOCUMENT_TYPE',
+    message: 'El tipo de documento especificado no es válido.',
+    status: 400
+  },
+  UPLOAD_ERROR: {
+    code: 'UPLOAD_ERROR',
+    message: 'Error al procesar y almacenar el archivo.',
+    status: 500
+  },
+  INVALID_FIELD_NAME: {
+    code: 'INVALID_FIELD_NAME',
+    message: 'El campo de archivo no es válido. Utilice "document", "receipt" o "file".',
+    status: 400
+  },
+
   // ─── Validación y generales ───
   VALIDATION_ERROR: {
     code: 'VALIDATION_ERROR',

@@ -38,6 +38,16 @@ const deliveryAddressSchema = new mongoose.Schema({
   phone: String
 }, { _id: false });
 
+const receiptSchema = new mongoose.Schema({
+  originalName: { type: String, required: true },
+  filename: { type: String, required: true },
+  path: { type: String, required: true },
+  mimetype: { type: String, required: true },
+  size: { type: Number, required: true },
+  documentType: { type: String, default: 'payment_receipt' },
+  uploadedAt: { type: Date, default: Date.now }
+}, { _id: true });
+
 const orderSchema = new mongoose.Schema({
   orderCode: {
     type: String,
@@ -87,6 +97,7 @@ const orderSchema = new mongoose.Schema({
     enum: Object.values(ORDER_STATUS),
     default: ORDER_STATUS.PENDING
   },
+  receipts: { type: [receiptSchema], default: [] },
   notes: { type: String, default: '' }
 }, {
   timestamps: true
