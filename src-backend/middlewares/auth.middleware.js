@@ -34,7 +34,7 @@ async function authenticate(req, res, next) {
   }
 }
 
-// Middleware opcional para endpoints que permiten tanto usuarios anónimos como registrados
+// Para rutas que aceptan invitados: si hay token válido carga req.user
 async function optionalAuth(req, res, next) {
   try {
     const authHeader = req.headers.authorization;
@@ -53,7 +53,7 @@ async function optionalAuth(req, res, next) {
     }
     next();
   } catch (error) {
-    // Si falla el token en ruta opcional, simplemente continúa como invitado
+    // Token inválido: sigue como invitado
     next();
   }
 }

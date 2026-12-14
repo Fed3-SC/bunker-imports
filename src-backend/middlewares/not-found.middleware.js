@@ -2,14 +2,14 @@
 
 const logger = require('../logger/logger');
 
-// Middleware para rutas no encontradas (404)
 function notFoundHandler(req, res) {
-  logger.warning(`Ruta inexistente solicitada: ${req.method} ${req.originalUrl}`);
+  const route = `${req.method} ${req.originalUrl.split('?')[0]}`;
+  logger.warning(`Ruta inexistente solicitada: ${route}`);
 
   res.status(404).json({
     status: 'error',
     code: 'NOT_FOUND',
-    message: `La ruta solicitada ${req.method} ${req.originalUrl} no existe en este servidor.`
+    message: `La ruta solicitada ${route} no existe en este servidor.`
   });
 }
 

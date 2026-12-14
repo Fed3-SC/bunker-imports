@@ -10,6 +10,7 @@ const deliveryReceiptSchema = new mongoose.Schema({
   mimetype: { type: String, required: true },
   size: { type: Number, required: true },
   documentType: { type: String, default: 'delivery_receipt' },
+  uploadedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   uploadedAt: { type: Date, default: Date.now }
 }, { _id: true });
 
@@ -59,7 +60,12 @@ const deliverySchema = new mongoose.Schema({
   timestamps: true
 });
 
-// Generar código de seguimiento al asignar un repartidor
+// Una entrega por pedido; búsquedas por repartidor y por código de seguimiento
+deliverySchema.index({ order: 1 });
+deliverySchema.index({ courier: 1, status: 1 });
+deliverySchema.index({ trackingCode: 1 }, { unique: true, partialFilterExpression: { trackingCode: { $type: 'string' } } });
+
+// El código de seguimiento se genera al asignar repartidor
 deliverySchema.pre('save', function () {
   if (this.courier && !this.trackingCode) {
     const rand = Math.floor(10000000 + Math.random() * 90000000);

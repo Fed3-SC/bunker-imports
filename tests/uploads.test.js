@@ -1,6 +1,7 @@
 'use strict';
 
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const request = require('supertest');
 const { expect } = require('chai');
@@ -11,7 +12,9 @@ const Product = require('../src-backend/models/product.model');
 const Order = require('../src-backend/models/order.model');
 const Delivery = require('../src-backend/models/delivery.model');
 
-describe('Módulo de Carga de Archivos con Multer — Tests Funcionales (Módulo 7)', () => {
+const FIXTURES_DIR = path.join(os.tmpdir(), `bunker-imports-test-fixtures-${process.pid}`);
+
+describe('Carga de archivos (Multer)', () => {
   let adminToken;
   let testUser;
   let userToken;
@@ -20,8 +23,7 @@ describe('Módulo de Carga de Archivos con Multer — Tests Funcionales (Módulo
   let invalidFilePath;
 
   before(() => {
-    // Crear archivos de prueba temporales
-    const tmpDir = path.join(__dirname, 'fixtures');
+    const tmpDir = FIXTURES_DIR;
     if (!fs.existsSync(tmpDir)) {
       fs.mkdirSync(tmpDir, { recursive: true });
     }
@@ -30,16 +32,14 @@ describe('Módulo de Carga de Archivos con Multer — Tests Funcionales (Módulo
     dummyPdfPath = path.join(tmpDir, 'test-receipt.pdf');
     invalidFilePath = path.join(tmpDir, 'test-script.exe');
 
-    // Buffer simulado JPEG válido (mínimo)
+    // Cabecera mínima de un JPEG
     fs.writeFileSync(dummyImagePath, Buffer.from([0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10, 0x4A, 0x46, 0x49, 0x46]));
-    // Buffer simulado PDF válido
     fs.writeFileSync(dummyPdfPath, Buffer.from('%PDF-1.4\n%test pdf\n%%EOF'));
-    // Archivo no permitido
     fs.writeFileSync(invalidFilePath, 'Contenido ejecutable no permitido');
   });
 
   beforeEach(async () => {
-    // Recrear usuario admin y usuario estándar antes de cada prueba (debido al afterEach global que limpia la BD)
+    // La base se vacía después de cada test
     const admin = await createAndAuthUser(ROLES.ADMIN, { email: `admin.multer.${Date.now()}@bunkerimports.com` });
     adminToken = admin.token;
 
@@ -49,15 +49,14 @@ describe('Módulo de Carga de Archivos con Multer — Tests Funcionales (Módulo
   });
 
   after(() => {
-    // Eliminar fixtures temporales
-    const tmpDir = path.join(__dirname, 'fixtures');
+    const tmpDir = FIXTURES_DIR;
     if (fs.existsSync(tmpDir)) {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
   });
 
   describe('Carga de Documentos de Usuario (POST /api/users/:id/documents)', () => {
-    it('Debe cargar correctamente un documento de usuario (identification)', async () => {
+    it('Debe cargar un documento de usuario (identification)', async () => {
       const res = await request(app)
         .post(`/api/users/${testUser._id}/documents`)
         .set('Authorization', `Bearer ${userToken}`)
@@ -122,7 +121,6 @@ describe('Módulo de Carga de Archivos con Multer — Tests Funcionales (Módulo
     });
 
     it('Debe permitir listar los documentos de un usuario (GET /api/users/:id/documents)', async () => {
-      // Primero subir un documento para asegurar que haya datos
       await request(app)
         .post(`/api/users/${testUser._id}/documents`)
         .set('Authorization', `Bearer ${userToken}`)
@@ -174,9 +172,10 @@ describe('Módulo de Carga de Archivos con Multer — Tests Funcionales (Módulo
       });
     });
 
-    it('Debe cargar correctamente un comprobante de pago en PDF', async () => {
+    it('Debe cargar un comprobante de pago en PDF', async () => {
       const res = await request(app)
         .post(`/api/orders/${order._id}/receipt`)
+        .set('Authorization', `Bearer ${userToken}`)
         .attach('receipt', dummyPdfPath);
 
       expect(res.status).to.equal(200);
@@ -259,5 +258,156 @@ describe('Módulo de Carga de Archivos con Multer — Tests Funcionales (Módulo
       expect(res.body.status).to.equal('error');
       expect(res.body.code).to.equal('DELIVERY_NOT_FOUND');
     });
+  });
+});
+
+describe('Multer: seguridad, metadatos y permisos', () => {
+  const { UPLOADS_ROOT } = require('../src-backend/config/multer.config');
+  const User = require('../src-backend/models/user.model');
+  const auth = (t) => ({ Authorization: `Bearer ${t}` });
+  const dir = path.join(os.tmpdir(), `bunker-imports-test-fixtures-sec-${process.pid}`);
+  const file = (name, content) => {
+    const p = path.join(dir, name);
+    fs.writeFileSync(p, content);
+    return p;
+  };
+  const JPEG = Buffer.from([0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10, 0x4A, 0x46, 0x49, 0x46]);
+  const PNG = Buffer.from([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00]);
+  let owner;
+  let validJpg;
+
+  before(() => {
+    fs.mkdirSync(dir, { recursive: true });
+    validJpg = file('dni.jpg', JPEG);
+  });
+  after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  beforeEach(async () => { owner = await createAndAuthUser(ROLES.USER); });
+
+  const filesIn = (category) => {
+    const d = path.join(UPLOADS_ROOT, category);
+    return fs.existsSync(d) ? fs.readdirSync(d) : [];
+  };
+
+  it('Los tests guardan los archivos en una carpeta temporal, no en el uploads real del proyecto', () => {
+    expect(path.resolve(UPLOADS_ROOT).startsWith(path.resolve(os.tmpdir()))).to.equal(true);
+    expect(path.resolve(UPLOADS_ROOT)).to.not.equal(path.resolve(__dirname, '..', 'uploads'));
+  });
+
+  it('Guarda los metadatos en MongoDB con un nombre seguro y único', async () => {
+    const res = await request(app)
+      .post(`/api/users/${owner.user._id}/documents`)
+      .set(auth(owner.token))
+      .field('documentType', 'identification')
+      .attach('document', validJpg);
+    expect(res.status).to.equal(200);
+
+    const stored = (await User.findById(owner.user._id)).documents[0];
+    expect(stored.originalName).to.equal('dni.jpg');
+    expect(stored.mimetype).to.equal('image/jpeg');
+    expect(stored.size).to.equal(JPEG.length);
+    expect(stored.documentType).to.equal('identification');
+    expect(stored.uploadedBy.toString()).to.equal(owner.user._id.toString());
+    expect(stored.filename).to.match(/^users-\d+-[a-f0-9]{16}\.jpg$/);
+    expect(stored.path).to.equal(`uploads/users/${stored.filename}`);
+    expect(fs.existsSync(path.join(UPLOADS_ROOT, 'users', stored.filename))).to.equal(true);
+  });
+
+  it('Rechaza un archivo con extensión .jpg pero contenido falso y no lo deja en disco', async () => {
+    const before = filesIn('users').length;
+    const fake = file('falso.jpg', 'esto no es una imagen');
+    const res = await request(app)
+      .post(`/api/users/${owner.user._id}/documents`)
+      .set(auth(owner.token))
+      .field('documentType', 'identification')
+      .attach('document', fake);
+    expect(res.status).to.equal(400);
+    expect(res.body.code).to.equal('INVALID_FILE_TYPE');
+    expect(filesIn('users').length).to.equal(before);
+  });
+
+  it('Rechaza cuando la extensión no coincide con el tipo MIME declarado', async () => {
+    const png = file('foto.png', PNG);
+    const res = await request(app)
+      .post(`/api/users/${owner.user._id}/documents`)
+      .set(auth(owner.token))
+      .field('documentType', 'identification')
+      .attach('document', png, { filename: 'foto.png', contentType: 'application/pdf' });
+    expect(res.status).to.equal(400);
+    expect(res.body.code).to.equal('INVALID_FILE_TYPE');
+  });
+
+  it('Rechaza archivos de más de 5 MB (413 FILE_TOO_LARGE) sin dejar restos', async () => {
+    const before = filesIn('users').length;
+    const big = file('grande.jpg', Buffer.concat([JPEG, Buffer.alloc(5 * 1024 * 1024 + 1)]));
+    const res = await request(app)
+      .post(`/api/users/${owner.user._id}/documents`)
+      .set(auth(owner.token))
+      .field('documentType', 'identification')
+      .attach('document', big);
+    expect(res.body.code).to.equal('FILE_TOO_LARGE');
+    expect(res.status).to.be.oneOf([400, 413]);
+    expect(filesIn('users').length).to.equal(before);
+  });
+
+  it('Neutraliza nombres con path traversal: el archivo queda dentro de la carpeta de uploads', async () => {
+    const res = await request(app)
+      .post(`/api/users/${owner.user._id}/documents`)
+      .set(auth(owner.token))
+      .field('documentType', 'identification')
+      .attach('document', validJpg, { filename: '../../../etc/passwd.jpg', contentType: 'image/jpeg' });
+    expect(res.status).to.equal(200);
+    const stored = (await User.findById(owner.user._id)).documents[0];
+    expect(stored.filename).to.not.include('..');
+    expect(stored.filename).to.not.include('/');
+    const absolute = path.resolve(UPLOADS_ROOT, 'users', stored.filename);
+    expect(absolute.startsWith(path.resolve(UPLOADS_ROOT))).to.equal(true);
+  });
+
+  it('Rechaza un campo de archivo distinto al esperado (400 INVALID_FIELD_NAME)', async () => {
+    const res = await request(app)
+      .post(`/api/users/${owner.user._id}/documents`)
+      .set(auth(owner.token))
+      .field('documentType', 'identification')
+      .attach('avatar', validJpg);
+    expect(res.status).to.equal(400);
+    expect(res.body.code).to.equal('INVALID_FIELD_NAME');
+  });
+
+  it('Un usuario no puede subir ni ver documentos de otro usuario (403)', async () => {
+    const intruder = await createAndAuthUser(ROLES.USER);
+    const up = await request(app)
+      .post(`/api/users/${owner.user._id}/documents`)
+      .set(auth(intruder.token))
+      .field('documentType', 'identification')
+      .attach('document', validJpg);
+    expect(up.status).to.equal(403);
+    const list = await request(app).get(`/api/users/${owner.user._id}/documents`).set(auth(intruder.token));
+    expect(list.status).to.equal(403);
+  });
+
+  it('Un invitado puede subir el comprobante de su pedido sin cuenta y queda registrado', async () => {
+    const prod = await Product.create({ name: 'Yara Lattafa', sku: 'UP-YARA', brand: 'Lattafa', price: 40000, stock: 3 });
+    const created = await request(app).post('/api/orders').send({
+      items: [{ productId: prod._id.toString(), qty: 1 }],
+      paymentMethod: 'transfer',
+      shippingMethod: 'showroom'
+    });
+    const pdf = file('comprobante.pdf', '%PDF-1.4\n%%EOF');
+    const res = await request(app).post(`/api/orders/${created.body.data._id}/receipt`).attach('receipt', pdf);
+    expect(res.status).to.equal(200);
+    const order = await Order.findById(created.body.data._id);
+    expect(order.receipts).to.have.lengthOf(1);
+    expect(order.receipts[0].mimetype).to.equal('application/pdf');
+  });
+
+  it('Los archivos subidos no se publican como estáticos', async () => {
+    const up = await request(app)
+      .post(`/api/users/${owner.user._id}/documents`)
+      .set(auth(owner.token))
+      .field('documentType', 'identification')
+      .attach('document', validJpg);
+    const stored = up.body.data.document || (await User.findById(owner.user._id)).documents[0];
+    const res = await request(app).get(`/${stored.path}`);
+    expect(res.status).to.equal(404);
   });
 });

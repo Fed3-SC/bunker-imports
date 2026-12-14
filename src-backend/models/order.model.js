@@ -15,7 +15,6 @@ const orderItemSchema = new mongoose.Schema({
     ref: 'Product',
     required: true
   },
-  // Snapshot: guardamos nombre y precio para historial aunque el catálogo cambie
   name: { type: String, required: true },
   brandName: { type: String },
   sku: { type: String },
@@ -45,6 +44,7 @@ const receiptSchema = new mongoose.Schema({
   mimetype: { type: String, required: true },
   size: { type: Number, required: true },
   documentType: { type: String, default: 'payment_receipt' },
+  uploadedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   uploadedAt: { type: Date, default: Date.now }
 }, { _id: true });
 
@@ -56,7 +56,7 @@ const orderSchema = new mongoose.Schema({
   user: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User'
-    // No requerido: permite pedidos de invitados (guest checkout)
+    // Vacío en compras de invitados
   },
   // Datos del cliente al momento del pedido (para historial)
   customerSnapshot: {
@@ -103,7 +103,10 @@ const orderSchema = new mongoose.Schema({
   timestamps: true
 });
 
-// Generar código de pedido antes de guardar
+// Índices para listados del panel, "mis pedidos" y filtros por estado
+orderSchema.index({ user: 1, createdAt: -1 });
+orderSchema.index({ status: 1, createdAt: -1 });
+
 orderSchema.pre('save', function () {
   if (!this.orderCode) {
     const rand = Math.floor(10000 + Math.random() * 90000);

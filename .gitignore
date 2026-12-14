@@ -1,16 +1,34 @@
+# Dependencias
 node_modules/
+npm-debug.log*
+
+# Variables de entorno (secretos)
 .env
-.env.local
-.env.production
+.env.*
 !.env.example
+
+# Logs generados en tiempo de ejecución
 logs/*
 !logs/.gitkeep
-uploads/*
+*.log
+
+# Archivos subidos por usuarios (documentos personales y comprobantes)
+uploads/**
 !uploads/.gitkeep
 !uploads/*/
 !uploads/*/.gitkeep
+
+# Cobertura y temporales
 coverage/
+.nyc_output/
+tmp/
+*.tmp
+
+# Editores y sistema operativo
+.vscode/
+.idea/
 .DS_Store
 Thumbs.db
-*.tmp
+
+# Archivos de trabajo locales
 prompt_maestro.md

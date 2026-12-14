@@ -9,19 +9,17 @@ const Product = require('../src-backend/models/product.model');
 const Order = require('../src-backend/models/order.model');
 const Delivery = require('../src-backend/models/delivery.model');
 
-describe('Módulo de Performance, Paginación y Health Check — Tests Funcionales (Módulo 8)', () => {
+describe('Paginación y health check', () => {
   let adminToken;
 
   beforeEach(async () => {
     const admin = await createAndAuthUser(ROLES.ADMIN, { email: `admin.perf.${Date.now()}@bunkerimports.com` });
     adminToken = admin.token;
 
-    // Crear varios usuarios adicionales para probar paginación
     for (let i = 1; i <= 5; i++) {
       await createAndAuthUser(ROLES.USER, { email: `user.pag.${i}.${Date.now()}@bunkerimports.com`, name: `UserPag${i}` });
     }
 
-    // Crear varios productos
     for (let i = 1; i <= 6; i++) {
       await Product.create({
         name: `Perfume Pag ${i}`,
@@ -36,7 +34,6 @@ describe('Módulo de Performance, Paginación y Health Check — Tests Funcional
       });
     }
 
-    // Crear varios pedidos
     for (let i = 1; i <= 4; i++) {
       const order = await Order.create({
         orderCode: `BK-PAG-${i}`,
@@ -108,7 +105,7 @@ describe('Módulo de Performance, Paginación y Health Check — Tests Funcional
   });
 
   describe('Paginación en Entregas (GET /api/deliveries)', () => {
-    it('Debe paginar entregas correctamente', async () => {
+    it('Debe paginar entregas', async () => {
       const res = await request(app)
         .get('/api/deliveries?page=1&limit=2')
         .set('Authorization', `Bearer ${adminToken}`);
@@ -147,7 +144,7 @@ describe('Módulo de Performance, Paginación y Health Check — Tests Funcional
       expect(res.body).to.have.property('uptime');
       expect(res.body).to.have.property('timestamp');
 
-      // Seguridad: no exponer MongoDB URI, JWT ni contraseñas
+      // Sin URI de MongoDB, JWT ni contraseñas
       expect(res.body).to.not.have.property('mongoUri');
       expect(res.body).to.not.have.property('MONGODB_URI');
       expect(res.body).to.not.have.property('jwtSecret');

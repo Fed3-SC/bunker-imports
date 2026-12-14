@@ -3,8 +3,10 @@
 const express = require('express');
 const router = express.Router();
 const loggerController = require('../controllers/logger.controller');
+const { internalOnly } = require('../middlewares/internal.middleware');
+const { internalLimiter } = require('../middlewares/rate-limit.middleware');
 
-// Endpoint de diagnóstico para verificar que todos los niveles de Winston funcionan
-router.get('/test', loggerController.test);
+// Diagnóstico de niveles de Winston (endpoint interno)
+router.get('/test', internalLimiter, internalOnly, loggerController.test);
 
 module.exports = router;

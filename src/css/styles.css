@@ -1,12 +1,9 @@
-/* ============================================================
-   BUNKER IMPORTS — DESIGN SYSTEM
-   Dark Luxury · Gold · Purple · Premium E-commerce
-   ============================================================ */
+/* Estilos de la tienda BUNKER IMPORTS */
 
-/* ─── IMPORTS ─────────────────────────────────────────────── */
+/* Imports */
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@300;400;500;600;700;800;900&display=swap');
 
-/* ─── CSS VARIABLES ──────────────────────────────────────── */
+/* CSS variables */
 :root {
   /* Colors */
   --black-deep:    #050507;
@@ -85,7 +82,7 @@
   --announce-height: 36px;
 }
 
-/* ─── RESET & BASE ───────────────────────────────────────── */
+/* Reset & base */
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -114,7 +111,7 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
 ul, ol { list-style: none; }
 input, textarea, select { font-family: inherit; }
 
-/* ─── TYPOGRAPHY ─────────────────────────────────────────── */
+/* Typography */
 .font-display   { font-family: var(--font-display); }
 .font-heading   { font-family: var(--font-heading); }
 
@@ -135,7 +132,7 @@ h1, h2, h3, h4, h5, h6 {
 .text-muted { color: var(--white-subtle); }
 .text-brand { font-family: var(--font-heading); font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; font-size: 0.7rem; color: var(--gold-primary); }
 
-/* ─── LAYOUT ─────────────────────────────────────────────── */
+/* Layout */
 .container {
   width: 100%;
   max-width: var(--container-max);
@@ -155,7 +152,7 @@ h1, h2, h3, h4, h5, h6 {
 .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-lg); }
 .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-lg); }
 
-/* ─── SECTION HEADERS ────────────────────────────────────── */
+/* Section headers */
 .section-header {
   text-align: center;
   margin-bottom: var(--space-2xl);
@@ -201,7 +198,7 @@ h1, h2, h3, h4, h5, h6 {
   margin: var(--space-md) auto;
 }
 
-/* ─── BUTTONS ────────────────────────────────────────────── */
+/* Buttons */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -295,7 +292,7 @@ h1, h2, h3, h4, h5, h6 {
   border-radius: var(--radius-full);
 }
 
-/* ─── ANNOUNCEMENT BAR ───────────────────────────────────── */
+/* Announcement bar */
 .announcement-bar {
   background: var(--black-deep);
   border-bottom: 1px solid var(--black-border);
@@ -338,7 +335,7 @@ h1, h2, h3, h4, h5, h6 {
   100% { transform: translateX(-50%); }
 }
 
-/* ─── NAVBAR ─────────────────────────────────────────────── */
+/* Navbar */
 .navbar {
   position: sticky;
   top: 0;
@@ -510,7 +507,7 @@ h1, h2, h3, h4, h5, h6 {
 .navbar-hamburger.open .hamburger-line:nth-child(2) { opacity: 0; transform: scaleX(0); }
 .navbar-hamburger.open .hamburger-line:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
 
-/* ─── SEARCH BAR ─────────────────────────────────────────── */
+/* Search bar */
 .search-overlay {
   position: fixed;
   inset: 0;
@@ -631,7 +628,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .search-empty p:first-child { font-size: 1.1rem; color: var(--white-muted); margin-bottom: var(--space-sm); }
 
-/* ─── MOBILE NAV ─────────────────────────────────────────── */
+/* Mobile nav */
 .mobile-nav {
   position: fixed;
   top: 0;
@@ -667,7 +664,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .mobile-nav-link:hover { color: var(--gold-primary); }
 
-/* ─── HERO ────────────────────────────────────────────────── */
+/* Hero */
 .hero {
   position: relative;
   min-height: 92vh;
@@ -809,7 +806,7 @@ h1, h2, h3, h4, h5, h6 {
   margin-top: 4px;
 }
 
-/* ─── BENEFITS BAR ───────────────────────────────────────── */
+/* Benefits bar */
 .benefits-bar {
   background: var(--black-card);
   border-top: 1px solid var(--black-border);
@@ -865,7 +862,7 @@ h1, h2, h3, h4, h5, h6 {
   line-height: 1.4;
 }
 
-/* ─── CATEGORIES SECTION ─────────────────────────────────── */
+/* Categories section */
 .categories-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -964,7 +961,7 @@ h1, h2, h3, h4, h5, h6 {
   transform: translateX(0);
 }
 
-/* ─── PRODUCT CARDS ──────────────────────────────────────── */
+/* Product cards */
 .products-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -1164,7 +1161,7 @@ h1, h2, h3, h4, h5, h6 {
   background: rgba(201,164,92,0.05);
 }
 
-/* ─── CAROUSELS ──────────────────────────────────────────── */
+/* Carousels */
 .carousel-wrap {
   position: relative;
 }
@@ -1210,7 +1207,7 @@ h1, h2, h3, h4, h5, h6 {
 .carousel-btn-prev { left: -22px; }
 .carousel-btn-next { right: -22px; }
 
-/* ─── ARABIC SECTION ─────────────────────────────────────── */
+/* Arabic section */
 .arabic-section {
   background: linear-gradient(135deg, var(--black-primary) 0%, rgba(42,15,71,0.3) 50%, var(--black-primary) 100%);
   border-top: 1px solid var(--black-border);
@@ -1286,7 +1283,7 @@ h1, h2, h3, h4, h5, h6 {
   letter-spacing: 0.05em;
 }
 
-/* ─── PERFUME FINDER ─────────────────────────────────────── */
+/* Perfume finder */
 .finder-section {
   background: var(--black-card);
   border-radius: var(--radius-xl);
@@ -1368,7 +1365,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .finder-dot.active { background: var(--gold-primary); }
 
-/* ─── AUTHENTICITY ────────────────────────────────────────── */
+/* Authenticity */
 .authenticity-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1439,7 +1436,7 @@ h1, h2, h3, h4, h5, h6 {
   line-height: 1.6;
 }
 
-/* ─── INSTAGRAM SECTION ──────────────────────────────────── */
+/* Instagram section */
 .instagram-grid {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
@@ -1487,7 +1484,7 @@ h1, h2, h3, h4, h5, h6 {
   font-size: 1.5rem;
 }
 
-/* ─── NEWSLETTER ─────────────────────────────────────────── */
+/* Newsletter */
 .newsletter-section {
   background: linear-gradient(135deg, var(--black-card) 0%, rgba(42,15,71,0.4) 100%);
   border: 1px solid var(--black-border);
@@ -1532,7 +1529,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .newsletter-input::placeholder { color: var(--white-faint); }
 
-/* ─── FOOTER ─────────────────────────────────────────────── */
+/* Footer */
 .footer {
   background: var(--black-deep);
   border-top: 1px solid var(--black-border);
@@ -1631,7 +1628,7 @@ h1, h2, h3, h4, h5, h6 {
   gap: var(--space-lg);
 }
 
-/* ─── CART DRAWER ────────────────────────────────────────── */
+/* Cart drawer */
 .cart-backdrop {
   position: fixed;
   inset: 0;
@@ -1829,7 +1826,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .cart-actions { display: flex; flex-direction: column; gap: var(--space-sm); }
 
-/* ─── TOAST NOTIFICATIONS ────────────────────────────────── */
+/* Toast notifications */
 .toast-container {
   position: fixed;
   bottom: var(--space-xl);
@@ -1875,7 +1872,7 @@ h1, h2, h3, h4, h5, h6 {
   to   { opacity: 0; transform: translateX(16px); }
 }
 
-/* ─── WHATSAPP FLOAT ─────────────────────────────────────── */
+/* WhatsApp float */
 .whatsapp-float {
   position: fixed;
   bottom: var(--space-xl);
@@ -1915,7 +1912,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .whatsapp-float:hover .whatsapp-float-text { max-width: 140px; }
 
-/* ─── BACK TO TOP ────────────────────────────────────────── */
+/* Back to top */
 .back-to-top {
   position: fixed;
   bottom: var(--space-xl);
@@ -1947,7 +1944,7 @@ h1, h2, h3, h4, h5, h6 {
   transform: translateY(-2px);
 }
 
-/* ─── PAGE HEADER ────────────────────────────────────────── */
+/* Page header */
 .page-hero {
   background: var(--black-card);
   border-bottom: 1px solid var(--black-border);
@@ -1980,7 +1977,7 @@ h1, h2, h3, h4, h5, h6 {
 .breadcrumbs span { color: var(--white-warm); }
 .breadcrumbs .sep { color: var(--white-faint); }
 
-/* ─── FILTERS SIDEBAR ────────────────────────────────────── */
+/* Filters sidebar */
 .shop-layout {
   display: grid;
   grid-template-columns: 280px 1fr;
@@ -2059,7 +2056,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .filter-checkbox:hover .filter-checkbox-label { color: var(--white-warm); }
 
-/* ─── SHOP TOOLBAR ────────────────────────────────────────── */
+/* Shop toolbar */
 .shop-toolbar {
   display: flex;
   align-items: center;
@@ -2089,7 +2086,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .sort-select:focus { border-color: var(--gold-primary); }
 
-/* ─── SKELETON LOADER ────────────────────────────────────── */
+/* Skeleton loader */
 .skeleton {
   background: linear-gradient(90deg, var(--black-elevated) 25%, var(--black-border) 50%, var(--black-elevated) 75%);
   background-size: 400% 100%;
@@ -2102,7 +2099,7 @@ h1, h2, h3, h4, h5, h6 {
   100% { background-position: -100% 0; }
 }
 
-/* ─── PRODUCT PAGE ────────────────────────────────────────── */
+/* Product page */
 .product-layout {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -2333,7 +2330,7 @@ h1, h2, h3, h4, h5, h6 {
   flex-wrap: wrap;
 }
 
-/* ─── PRODUCT TABS ────────────────────────────────────────── */
+/* Product tabs */
 .product-tabs {
   margin-top: var(--space-3xl);
 }
@@ -2407,7 +2404,7 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--white-muted);
 }
 
-/* ─── CHECKOUT ────────────────────────────────────────────── */
+/* Checkout */
 .checkout-layout {
   display: grid;
   grid-template-columns: 1fr 400px;
@@ -2479,7 +2476,7 @@ h1, h2, h3, h4, h5, h6 {
   top: calc(var(--navbar-height) + var(--space-lg));
 }
 
-/* ─── FAQ ACCORDEONS ─────────────────────────────────────── */
+/* FAQ accordeons */
 .faq-list { display: flex; flex-direction: column; gap: var(--space-sm); }
 
 .faq-item {
@@ -2535,7 +2532,7 @@ h1, h2, h3, h4, h5, h6 {
   padding-top: var(--space-md);
 }
 
-/* ─── PAYMENT METHODS ────────────────────────────────────── */
+/* Payment methods */
 .payment-option {
   display: flex;
   align-items: center;
@@ -2558,7 +2555,7 @@ h1, h2, h3, h4, h5, h6 {
 .payment-name { font-size: 0.9rem; color: var(--white-warm); font-weight: 500; }
 .payment-detail { font-size: 0.75rem; color: var(--white-subtle); margin-top: 2px; }
 
-/* ─── 404 ────────────────────────────────────────────────── */
+/* 404 */
 .page-404 {
   min-height: 80vh;
   display: flex;
@@ -2579,7 +2576,7 @@ h1, h2, h3, h4, h5, h6 {
   margin-bottom: var(--space-lg);
 }
 
-/* ─── ANIMATIONS & TRANSITIONS ───────────────────────────── */
+/* Animations & transitions */
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(24px); }
   to   { opacity: 1; transform: translateY(0); }
@@ -2621,7 +2618,7 @@ h1, h2, h3, h4, h5, h6 {
 .reveal-delay-3 { transition-delay: 0.3s; }
 .reveal-delay-4 { transition-delay: 0.4s; }
 
-/* ─── PROMO BANNER ───────────────────────────────────────── */
+/* Promo banner */
 .promo-banner {
   position: relative;
   border-radius: var(--radius-xl);
@@ -2641,7 +2638,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .promo-banner-content { position: relative; z-index: 1; }
 
-/* ─── RESPONSIVE ─────────────────────────────────────────── */
+/* Responsive */
 @media (max-width: 1200px) {
   .products-grid { grid-template-columns: repeat(3, 1fr); }
   .categories-grid { grid-template-columns: repeat(2, 1fr); grid-template-rows: auto; }
@@ -2723,16 +2720,16 @@ h1, h2, h3, h4, h5, h6 {
   .newsletter-form .btn { width: 100%; }
 }
 
-/* ─── SCROLLBAR ───────────────────────────────────────────── */
+/* Scrollbar */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: var(--black-primary); }
 ::-webkit-scrollbar-thumb { background: var(--black-border); border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--gold-dark); }
 
-/* ─── SELECTION ───────────────────────────────────────────── */
+/* Selection */
 ::selection { background: rgba(201,164,92,0.3); color: var(--white-warm); }
 
-/* ─── UTILS ──────────────────────────────────────────────── */
+/* Utils */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
 .flex-center { display: flex; align-items: center; justify-content: center; }
 .text-center { text-align: center; }

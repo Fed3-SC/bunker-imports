@@ -1,18 +1,41 @@
+# Se instalan dentro de la imagen
 node_modules/
+npm-debug.log*
+
+# Control de versiones y editores
 .git/
 .gitignore
+.vscode/
+.idea/
+.claude/
+
+# Secretos
 .env
-.env.local
-.env.production
-logs/*
-!logs/.gitkeep
-uploads/*
-!uploads/.gitkeep
+.env.*
+!.env.example
+
+# Datos generados en tiempo de ejecución
+logs/
+uploads/
 coverage/
+.nyc_output/
+tmp/
+*.log
+*.tmp
+
+# Tests y herramientas de desarrollo
 tests/
 .mocharc.js
-*.tmp
-*.log
+
+# Docker
+Dockerfile
+docker-compose*.yml
+.dockerignore
+
+# Documentación y archivos de trabajo
+*.md
+prompt_maestro.md
+
+# Sistema operativo
 .DS_Store
 Thumbs.db
-

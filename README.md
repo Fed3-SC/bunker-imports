@@ -1,572 +1,366 @@
-# BUNKER IMPORTS — Plataforma E-Commerce & Backend API
-> Tienda online argentina especializada en perfumería árabe y fragancias de diseñador 100% originales, con sistema logístico y de gestión integral.
+# BUNKER IMPORTS
 
----
+Tienda online de perfumes árabes y de diseñador (Lattafa, Armaf, Afnan, Rasasi, Armani, Valentino, entre otras) con panel de administración y gestión de entregas.
 
-## 1. Presentación de Bunker Imports
+## 1. Descripción
 
-**Bunker Imports** es un emprendimiento comercial dedicado a la importación y comercialización de fragancias exclusivas en Argentina. Su catálogo se enfoca fuertemente en perfumería árabe de alta gama (marcas líderes como Lattafa, Armaf, Afnan, Rasasi) combinada con clásicos consagrados de diseñador internacional (Giorgio Armani, Valentino, Victoria's Secret, entre otros).
+El repositorio tiene tres partes:
 
-El proyecto nació para responder a la necesidad de contar con una plataforma web completa, confiable y moderna que permita exhibir productos, gestionar inventarios con precisión de stock, procesar pedidos en línea con validaciones del lado del servidor, administrar logística de entregas con repartidores y comprobantes digitales, y brindar una experiencia de compra fluida tanto a los clientes finales como al equipo de administración y logística.
+- **API REST** en Node.js, Express 5 y MongoDB (Mongoose).
+- **Tienda web** (`index.html`, `src/`): catálogo con filtros, ficha de producto, carrito y checkout.
+- **Panel de administración** (`admin/`): catálogo, stock, pedidos, entregas y repartidores.
 
----
+El backend incluye carga de archivos con Multer, manejo centralizado de errores, logs con Winston, rate limiting, paginación, documentación con Swagger, tests con Mocha/Chai/Supertest y Docker.
 
-## 2. Descripción del Proyecto
+## 2. Tecnologías
 
-Este repositorio contiene la plataforma Full Stack completa de **Bunker Imports**, combinando:
+- Node.js 20.11+ (probado con Node 22) y npm.
+- Express 5, Mongoose 9, MongoDB 7.
+- Multer 2, jsonwebtoken, bcryptjs.
+- helmet, cors, compression, express-rate-limit.
+- winston, swagger-jsdoc, swagger-ui-express, @faker-js/faker.
+- mocha, chai 4, supertest, mongodb-memory-server, cross-env.
+- Docker y Docker Compose (`node:22-alpine` y `mongo:7.0`).
 
-1. **Backend REST API:** Desarrollado con Node.js, Express 5 y MongoDB a través de Mongoose ODM, estructurado bajo una arquitectura por capas desacoplada y escalable.
-2. **Frontend Comercial:** Sitio web responsivo orientado al consumidor final con catálogo filtrable por familias olfativas y marcas, detalle de productos, pirámide olfativa, carrito interactivo y proceso de checkout integrado.
-3. **Panel Administrativo:** Interfaz privada para la gestión del catálogo, control de stock e inventario, administración de pedidos, estados de entrega y asignación de repartidores.
-4. **Sistema de Carga de Archivos (Multer):** Almacenamiento local estructurado para documentos de identidad, licencias de conducir y comprobantes de pago/entrega, registrando exclusivamente metadatos en MongoDB.
-5. **Rendimiento y Escalabilidad:** Paginación estandarizada en colecciones clave, índices en base de datos y health check para balanceadores.
-6. **Contenedorización con Docker:** `Dockerfile` multi-etapa optimizado en Alpine y orquestación con `docker-compose` con volúmenes persistentes.
+## 3. Requisitos
 
----
+- Node.js 20.11 o superior.
+- MongoDB local, Atlas o Docker. En desarrollo es opcional: si MongoDB no responde, el servidor usa una base en memoria (`MONGO_MEMORY_FALLBACK=true`) con el catálogo de ejemplo. Esos datos se pierden al cerrar el servidor.
+- Docker y Docker Compose, solo si se quiere correr todo en contenedores.
 
-## 3. Tecnologías Utilizadas
+## 4. Instalación
 
-- **Entorno de Ejecución:** [Node.js](https://nodejs.org/) (versión 18 o superior; probado en Node 20 LTS y 22).
-- **Framework Web:** [Express.js](https://expressjs.com/) (v5.x).
-- **Base de Datos Principal:** [MongoDB](https://www.mongodb.com/) con [Mongoose ODM](https://mongoosejs.com/) (v9.x).
-- **Base de Datos en Memoria:** `mongodb-memory-server` (utilizada para tests automatizados y fallback transparente en desarrollo local).
-- **Gestión de Archivos / Multipart:** [Multer](https://github.com/expressjs/multer) (almacenamiento en disco categorizado, límites de tamaño y filtrado de MIME types).
-- **Autenticación y Criptografía:** `jsonwebtoken` (JWT), `bcryptjs` para hashing de contraseñas.
-- **Seguridad HTTP:** `helmet`, `cors`, `express-rate-limit`.
-- **Documentación de API:** `swagger-ui-express` y `swagger-jsdoc` (OpenAPI 3.0).
-- **Generación de Mocks:** `@faker-js/faker` para datos de prueba realistas.
-- **Sistema de Logging:** `winston` y `winston-daily-rotate-file`.
-- **Testing Automatizado:** `mocha`, `chai` (v4), `supertest` y `cross-env`.
-- **Contenedorización:** `Docker` y `Docker Compose`.
-- **Frontend:** HTML5 semántico, CSS3 con variables personalizadas y JavaScript modular nativo.
-
----
-
-## 4. Requisitos para Instalarlo
-
-Para clonar y ejecutar el proyecto en tu máquina local necesitás:
-
-- **Node.js:** v18.0.0 o superior (recomendado Node.js 20 LTS o 22 LTS).
-- **npm:** v9.0.0 o superior (incluido habitualmente con Node.js).
-- **Git:** Instalado en el sistema para clonar el repositorio.
-- **MongoDB (Opcional en desarrollo):** Podés utilizar un servidor local de MongoDB (`mongodb://localhost:27017`) o un clúster en la nube (MongoDB Atlas). Si no contás con MongoDB instalado localmente, el servidor detecta automáticamente el entorno de desarrollo y levanta una base de datos integrada en memoria, permitiéndote ejecutar el proyecto de inmediato.
-- **Docker y Docker Compose (Opcional):** Si preferís correr el stack completo en contenedores sin instalar Node ni MongoDB en el host.
-
----
-
-## 5. Instrucciones de Instalación
-
-1. **Clonar el repositorio:**
-   ```bash
-   git clone https://github.com/Fed3-SC/bunker-imports.git
-   cd bunker-imports
-   ```
-
-2. **Instalar dependencias del proyecto:**
-   ```bash
-   npm install
-   ```
-
-3. **Crear el archivo de configuración `.env`:**
-   Copiá la plantilla de ejemplo `.env.example` en un nuevo archivo llamado `.env`:
-   ```bash
-   # En Windows PowerShell:
-   Copy-Item .env.example .env
-
-   # En Linux / macOS / Git Bash:
-   cp .env.example .env
-   ```
-
-4. **Poblar la base de datos inicial con catálogo y usuarios:**
-   ```bash
-   npm run seed
-   ```
-   *Este comando inserta el catálogo original de perfumes de Bunker Imports, crea el usuario administrador inicial y un repartidor de prueba.*
-
----
-
-## 6. Configuración del Archivo `.env`
-
-El archivo `.env` permite definir las credenciales y configuraciones del entorno local sin exponer datos sensibles. Abrí el archivo `.env` recién creado y ajustá las variables según tu configuración:
-
-```env
-PORT=5000
-NODE_ENV=development
-MONGODB_URI=mongodb://127.0.0.1:27017/bunker_imports
-MONGODB_TEST_URI=mongodb://127.0.0.1:27017/bunker_imports_test
-JWT_SECRET=tu_clave_secreta_jwt_de_al_menos_32_caracteres_aleatorios
-JWT_EXPIRES_IN=8h
-LOG_LEVEL=debug
-TRANSFER_DISCOUNT_PERCENT=10
-FREE_SHIPPING_THRESHOLD=80000
-ADMIN_INITIAL_NAME=Admin Bunker
-ADMIN_INITIAL_EMAIL=admin@bunkerimports.com
-ADMIN_INITIAL_PASSWORD=Admin123!
-```
-
----
-
-## 7. Variables de Entorno Necesarias
-
-A continuación se detalla el propósito de cada variable requerida por el backend:
-
-| Variable | Tipo | Obligatoria | Valor por Defecto | Descripción |
-| :--- | :--- | :--- | :--- | :--- |
-| `PORT` | Numérico | No | `5000` | Puerto en el que escuchará el servidor HTTP. |
-| `NODE_ENV` | String | No | `development` | Entorno de ejecución: `development`, `production` o `test`. |
-| `MONGODB_URI` / `MONGO_URI` | String (URI) | Sí (salvo fallback in-memory) | — | Cadena de conexión a la base de datos MongoDB principal. |
-| `MONGODB_TEST_URI` | String (URI) | No | `.../bunker_imports_test` | Cadena de conexión para la base de datos aislada de pruebas. |
-| `JWT_SECRET` | String | Sí | — | Clave secreta criptográfica utilizada para firmar y verificar tokens JWT. |
-| `JWT_EXPIRES_IN` | String | No | `8h` | Período de vigencia de las sesiones emitidas (ej: `8h`, `1d`, `7d`). |
-| `LOG_LEVEL` | String | No | `info` / `debug` | Nivel mínimo de log de Winston (`fatal`, `error`, `warning`, `info`, `http`, `debug`). |
-| `TRANSFER_DISCOUNT_PERCENT` | Numérico | No | `10` | Porcentaje de descuento aplicado automáticamente en checkout por transferencia bancaria. |
-| `FREE_SHIPPING_THRESHOLD` | Numérico | No | `80000` | Monto mínimo en ARS del subtotal a partir del cual el costo de envío es bonificado ($0). |
-| `ADMIN_INITIAL_NAME` | String | No | `Admin Bunker` | Nombre visible del administrador creado durante la inicialización (`seed`). |
-| `ADMIN_INITIAL_EMAIL` | String | No | `admin@bunkerimports.com` | Correo electrónico de acceso del administrador inicial. |
-| `ADMIN_INITIAL_PASSWORD` | String | No | `Admin123!` | Contraseña inicial para el login del administrador. |
-
----
-
-## 8. Cómo Iniciar el Servidor
-
-El archivo `package.json` incluye scripts predefinidos para iniciar la aplicación:
-
-### Modo Desarrollo (con reinicio automático al guardar cambios):
 ```bash
-npm run dev
+git clone https://github.com/Fed3-SC/bunker-imports.git
+cd bunker-imports
+npm install
+cp .env.example .env    # en Windows: copy .env.example .env
 ```
 
-### Modo Producción:
+Con una MongoDB real, cargar el catálogo:
+
 ```bash
-npm start
+npm run seed         # perfumes de la tienda + admin y repartidor de prueba (no en producción)
+npm run seed:admin   # crea o actualiza el admin inicial (en producción pide ADMIN_INITIAL_PASSWORD)
 ```
 
-### Con Docker Compose:
+## 5. Archivo `.env`
+
+`.env.example` tiene todas las variables con valores de ejemplo. El `.env` está en `.gitignore`.
+
+Para generar un `JWT_SECRET`:
+
 ```bash
-docker compose up -d
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ```
 
-### Acceso a las interfaces:
-Una vez que el servidor esté activo, abrí tu navegador en:
-- **Tienda Pública (Catálogo y Compra):** [http://localhost:5000/index.html](http://localhost:5000/index.html)
-- **Panel Administrativo:** [http://localhost:5000/admin/index.html](http://localhost:5000/admin/index.html)
-- **Login Administrativo:** [http://localhost:5000/admin/login.html](http://localhost:5000/admin/login.html)
-- **Documentación Swagger / OpenAPI:** [http://localhost:5000/api/docs](http://localhost:5000/api/docs)
-- **Health Check de la API:** [http://localhost:5000/api/health](http://localhost:5000/api/health)
+La configuración se valida al arrancar (`src-backend/config/env.config.js`). En producción el servidor no inicia si falta `MONGO_URI` o si `JWT_SECRET` tiene menos de 32 caracteres; el mensaje `[CONFIG]` indica qué falta.
 
----
+## 6. Variables de entorno
 
-## 9. Arquitectura General
+| Variable | Por defecto | Descripción |
+|---|---|---|
+| `PORT` | `5000` | Puerto de la API. |
+| `NODE_ENV` | `development` | `development`, `production` o `test`. |
+| `MONGO_URI` | | Base principal. Obligatoria en producción. También se acepta `MONGODB_URI`. |
+| `MONGO_URI_TEST` | | Base para tests: con "test" en el nombre y distinta de la principal. También `MONGODB_TEST_URI`. |
+| `MONGO_MEMORY_FALLBACK` | `true` | En desarrollo, usar MongoDB en memoria si la base no responde. |
+| `JWT_SECRET` | | Mínimo 32 caracteres en producción. |
+| `JWT_EXPIRES_IN` | `8h` | Duración del token. |
+| `LOG_LEVEL` | `info` | `fatal`, `error`, `warning`, `info`, `http`, `debug`. |
+| `LOG_DIR` | `./logs` | Carpeta de `error.log` y `combined.log`. |
+| `LOG_CONSOLE` | `false` | Logs por consola fuera de desarrollo. |
+| `UPLOADS_DIR` | `./uploads` | Carpeta de archivos subidos. |
+| `MAX_FILE_SIZE_MB` | `5` | Tamaño máximo por archivo (1 a 5). |
+| `CORS_ORIGIN` | `*` | Orígenes permitidos, separados por coma. |
+| `TRUST_PROXY` | `false` | `true`, cantidad de saltos o IPs si hay un proxy adelante. |
+| `RATE_LIMIT_WINDOW_MINUTES` | `15` | Ventana del rate limiter. |
+| `RATE_LIMIT_MAX` | `300` | Requests por IP a toda la API. |
+| `RATE_LIMIT_AUTH_MAX` | `10` | Logins fallidos y registros por IP. |
+| `RATE_LIMIT_SENSITIVE_MAX` | `30` | Creación de pedidos y subida de archivos. |
+| `RATE_LIMIT_INTERNAL_MAX` | `30` | Mocks y logger, por minuto. |
+| `TRANSFER_DISCOUNT_PERCENT` | `10` | Descuento por transferencia. |
+| `FREE_SHIPPING_THRESHOLD` | `80000` | Subtotal desde el que el envío Andreani es gratis. |
+| `ADMIN_INITIAL_NAME` / `_EMAIL` / `_PASSWORD` | | Admin inicial para `npm run seed:admin`. |
+| `API_PORT` | `5000` | Docker: puerto publicado en la máquina. |
+| `MONGO_ROOT_USERNAME` / `MONGO_ROOT_PASSWORD` | `bunker_admin` / | Docker: usuario root de MongoDB. La contraseña es obligatoria. |
+| `MONGO_DB_NAME` | `bunker_imports` | Docker: nombre de la base. |
 
-El backend implementa un patrón estricto de **Arquitectura en 5 Capas**, garantizando una clara separación de responsabilidades y facilitando el mantenimiento y testing:
+## 7. Ejecución
+
+```bash
+npm run dev    # desarrollo con nodemon
+npm start      # node server.js
+```
+
+| | URL |
+|---|---|
+| Tienda | http://localhost:5000/ |
+| Panel | http://localhost:5000/admin/index.html |
+| Swagger | http://localhost:5000/api/docs |
+| OpenAPI (JSON) | http://localhost:5000/api/docs.json |
+| Health check | http://localhost:5000/api/health |
+
+Con `Ctrl+C` o `SIGTERM` el servidor cierra las conexiones antes de salir.
+
+## 8. Estructura del backend
 
 ```text
-                     ┌────────────────────────────────────────┐
-                     │ CLIENTE (Web / Admin / Swagger / Postman)│
-                     └───────────────────┬────────────────────┘
-                                         │  HTTP / JSON / Multipart
-                                         ▼
-┌──────────────────────────────────────────────────────────────────────────────────┐
-│ 1. RUTAS Y MIDDLEWARES (Routes & Middlewares)                                     │
-│    - Define endpoints HTTP y métodos (GET, POST, PUT, PATCH, DELETE).            │
-│    - Aplica middlewares: autenticación JWT, RBAC, rate-limit, Multer upload.    │
-└────────────────────────────────────────┬─────────────────────────────────────────┘
-                                         │
-                                         ▼
-┌──────────────────────────────────────────────────────────────────────────────────┐
-│ 2. CONTROLADORES (Controllers)                                                   │
-│    - Extrae parámetros de la petición (req.body, req.params, req.query, req.file).│
-│    - Delega el trabajo a la capa de servicios.                                   │
-│    - Normaliza la respuesta HTTP con paginación y códigos de estado estándar.   │
-└────────────────────────────────────────┬─────────────────────────────────────────┘
-                                         │
-                                         ▼
-┌──────────────────────────────────────────────────────────────────────────────────┐
-│ 3. SERVICIOS (Services)                                                          │
-│    - Contiene toda la lógica de negocio y validaciones comerciales.             │
-│    - Calcula subtotales, descuentos de transferencia y costo de envíos.          │
-│    - Verifica y actualiza stock de manera atómica.                              │
-│    - Gestiona subida de comprobantes y documentos asociando metadatos.           │
-│    - Emite y valida tokens JWT con expiración controlada.                        │
-└────────────────────────────────────────┬─────────────────────────────────────────┘
-                                         │
-                                         ▼
-┌──────────────────────────────────────────────────────────────────────────────────┐
-│ 4. REPOSITORIOS (Repositories)                                                   │
-│    - Encapsula exclusivamente las consultas a la base de datos (queries Mongoose).│
-│    - Implementa paginación reutilizable (`page`, `limit`, `skip`, `countDocuments`).│
-│    - Aplica populate de referencias cruzadas (pedidos con productos y usuarios). │
-│    - Maneja proyecciones para proteger campos sensibles (ej: costPrice).        │
-└────────────────────────────────────────┬─────────────────────────────────────────┘
-                                         │
-                                         ▼
-┌──────────────────────────────────────────────────────────────────────────────────┐
-│ 5. MODELOS (Models) & BASE DE DATOS (Mongoose / MongoDB)                         │
-│    - Esquemas tipados con validaciones y subdocumentos (documentos, comprobantes).│
-│    - Hooks pre-save (hashing de contraseñas con bcryptjs).                       │
-│    - Índices únicos y optimizados (email de usuarios, códigos de pedido).        │
-└──────────────────────────────────────────────────────────────────────────────────┘
+server.js              arranque, conexión a MongoDB y apagado
+src-backend/
+  app.js               middlewares, estáticos, rutas y manejo de errores
+  routes/              endpoints, autenticación, roles, rate limit y Multer
+  controllers/         leen la request y arman la respuesta
+  services/            reglas de negocio (precios, stock, permisos, estados)
+  repositories/        consultas a MongoDB y paginación
+  models/              schemas de Mongoose e índices
+  middlewares/         auth, errores, uploads, rate limit, logs de requests
+  config/              variables de entorno, base de datos, Multer y Swagger
+  errors/              CustomError y diccionario de errores
+  logger/              configuración de Winston
+  utils/               paginación y control de acceso
+  scripts/             seed y creación del admin
+tests/                 suite de Mocha
 ```
 
----
+Cada request pasa por route → controller → service → repository → model.
 
-## 10. Principales Funcionalidades
+## 9. Reglas de negocio
 
-### Catálogo y Tienda Online
-- **Catálogo Inteligente:** Filtros dinámicos por género, concentración, origen y marcas.
-- **Ficha Técnica Detallada:** Presentación de volumen (ml), pirámide olfativa y notas de salida, corazón y fondo.
-- **Carrito de Compras:** Cálculo en tiempo real, persistencia en almacenamiento local y sincronización reactiva contra el backend.
-- **Checkout Seguro:**
-  - Validación de stock en servidor antes de procesar la compra.
-  - Aplicación automática del 10% de descuento al elegir pago por transferencia bancaria.
-  - Bonificación de costo de envío en compras superiores al umbral configurado ($80.000 ARS).
-  - Generación de código único de pedido alfanumérico (ej: `BNK-20261102-ABC1`).
-  - Creación automática de la orden de entrega asociada para despacho.
+### Catálogo
+- El catálogo público oculta productos inactivos y nunca devuelve `costPrice`; `/api/products/admin` los muestra al staff.
+- Filtros: `brand` (sin distinguir mayúsculas), `gender`, `category`, `minPrice`, `maxPrice`, `inStock`, `search` (texto escapado, sin expresiones regulares del cliente), `featured`, `sort` (`price-asc`, `price-desc`, `name-asc`, `name-desc`, `rating`, `bestseller`, `newest`).
+- Ajustar el stock a 0 marca el producto como agotado (`soldout`); reponerlo lo reactiva.
 
-### Autenticación y Autorización por Roles (RBAC)
-- **Registro de Clientes:** Cifrado de contraseñas con `bcryptjs` (salt rounds: 10). Protección contra elevación de privilegios en registro público.
-- **Login con JWT:** Emisión de tokens con expiración de 8 horas.
-- **Roles:**
-  - `USER`: Clientes estándar. Pueden ver su perfil, subir documentos personales y consultar sus pedidos.
-  - `ADMIN`: Administradores con control total sobre productos, costos, pedidos, clientes, comprobantes y despachos.
-  - `COURIER`: Repartidores de logística. Pueden actualizar el estado de las entregas asignadas y subir comprobantes de recepción.
+### Pedidos
+- El servidor calcula precios, descuento, envío y total; se ignoran los precios enviados por el cliente.
+- El dueño del pedido se toma del token (o es invitado); un `user` enviado en el body se ignora.
+- Cantidad entera de 1 a 20 por ítem y hasta 30 ítems; los ítems repetidos se unifican.
+- El stock se descuenta en una sola operación por producto: si dos compras piden el último stock a la vez, una recibe 409. Si algo falla, se devuelve lo reservado.
+- Transiciones permitidas: `pending → paid | cancelled`, `paid → preparing | cancelled`, `preparing → ready | cancelled`, `ready → shipped | delivered | cancelled`, `shipped → delivered`. Otras responden `409 INVALID_STATUS_TRANSITION`.
+- Cancelar repone el stock y cancela la entrega pendiente.
+- Seguimiento público por código (`GET /api/orders/code/:code`): devuelve solo estado, ítems y totales, sin datos personales. El dueño y el staff ven el pedido completo.
 
-### Gestión de Archivos y Documentación Digital (Módulo 7)
-- **Carga de Documentos de Usuario:** DNI, constancias fiscales y licencias de conducir para repartidores.
-- **Comprobantes de Pago:** Adjuntos a pedidos (transferencias bancarias, recibos).
-- **Comprobantes de Entrega:** Firmas o fotos de recepción adjuntas a entregas.
-- **Almacenamiento Seguro:** Almacenamiento en disco categorizado, límite de 5 MB, tipos permitidos restringidos (PDF, JPG, PNG, WEBP), limpieza automática en caso de error y almacenamiento exclusivo de metadatos en MongoDB.
+### Entregas
+- Se crea junto con el pedido cuando es con envío a domicilio; hay una sola entrega activa por pedido.
+- Un repartidor ve y opera solo sus entregas. Para pasar a `in_transit` hace falta repartidor asignado.
+- `in_transit` marca el pedido como `shipped` y `delivered` como entregado.
 
-### Rendimiento, Escalabilidad y Observabilidad (Módulo 8)
-- **Paginación Uniforme:** Parámetros `page` y `limit` en `/api/users`, `/api/orders`, `/api/deliveries` y `/api/products`.
-- **Health Check:** Endpoint `/api/health` para sondas de orquestadores y balanceadores de carga.
-- **Logging Estructurado:** Winston con rotación diaria y diagnóstico por niveles.
-- **Despliegue Contenedorizado:** Dockerfile Alpine con usuario no privilegiado y Docker Compose con persistencia de volúmenes.
+### Roles
+| Rol | Permisos |
+|---|---|
+| `USER` | Su perfil, sus documentos, sus pedidos y el tracking de sus pedidos. No puede cambiar su rol, estado ni email. |
+| `EDITOR` | Gestión de catálogo, pedidos y entregas. No elimina usuarios ni productos. |
+| `ADMIN` | Todo, incluido asignar roles y eliminar. |
+| `COURIER` | Sus entregas asignadas y sus comprobantes. Solo un ADMIN puede crear repartidores (el registro público crea siempre `USER`). |
 
----
+## 10. Endpoints
 
-## 11. Endpoints de la API
+Todas están documentadas en Swagger (`/api/docs`); un test comprueba que la documentación coincida con las rutas reales.
 
-La API REST expone los siguientes endpoints bajo el prefijo `/api`:
+### Health
+| Método | Ruta | Acceso |
+|---|---|---|
+| GET | `/api/health` | Público (exento de rate limiting) |
 
-### Autenticación y Usuarios (`/api/users`)
-| Método | Endpoint | Acceso | Descripción |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/api/users/register` | Público | Registra un nuevo cliente (rol `USER`). |
-| `POST` | `/api/users/login` | Público | Autentica un usuario y retorna el token JWT. |
-| `GET` | `/api/users/me` | Autenticado | Devuelve los datos del perfil del usuario en sesión. |
-| `GET` | `/api/users?page=1&limit=10` | Solo `ADMIN` | Lista paginada de todos los usuarios registrados. |
-| `GET` | `/api/users/:id` | Autenticado / `ADMIN` | Obtiene los datos de un usuario por su ID. |
-| `PATCH` | `/api/users/:id/role` | Solo `ADMIN` | Modifica el rol de un usuario (`USER`, `ADMIN`, `COURIER`). |
-| `POST` | `/api/users/:id/documents` | Autenticado / `ADMIN` | Sube un documento (DNI, licencia, etc.) vía multipart/form-data. |
-| `GET` | `/api/users/:id/documents` | Autenticado / `ADMIN` | Consulta los metadatos de los documentos del usuario. |
+### Usuarios (`/api/users`)
+| Método | Ruta | Acceso |
+|---|---|---|
+| POST | `/register` | Público (limitador de registro) |
+| POST | `/login` | Público (limitador de intentos fallidos) |
+| GET | `/me` | Autenticado |
+| GET | `/` | ADMIN, EDITOR (paginado, `search`, `role`, `status`) |
+| GET | `/couriers` | ADMIN, EDITOR |
+| GET | `/:id` | El propio usuario o staff |
+| PUT | `/:id` | El propio usuario (datos personales) o staff; rol/estado/email solo ADMIN |
+| DELETE | `/:id` | ADMIN |
+| POST | `/:id/documents` | El propio usuario o staff — `multipart/form-data`, campo `document` + `documentType` |
+| GET | `/:id/documents` | El propio usuario o staff |
 
-### Catálogo de Productos (`/api/products`)
-| Método | Endpoint | Acceso | Descripción |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/api/products?page=1&limit=12` | Público | Lista paginada de productos activos (oculta `costPrice`). Soporta filtros `brand`, `gender`, `origin`, `search`. |
-| `GET` | `/api/products/admin?page=1&limit=10` | Solo `ADMIN` | Lista paginada de todos los productos incluyendo precios de costo y agotados. |
-| `GET` | `/api/products/:id` | Público | Obtiene el detalle de un perfume por su ObjectId de MongoDB. |
-| `GET` | `/api/products/slug/:slug` | Público | Obtiene el detalle de un perfume por su slug amigable para URLs. |
-| `POST` | `/api/products` | Solo `ADMIN` | Crea un nuevo producto en el catálogo. |
-| `PUT` | `/api/products/:id` | Solo `ADMIN` | Actualiza los datos completos de un producto. |
-| `PATCH` | `/api/products/:id/stock` | Solo `ADMIN` | Actualiza exclusivamente el inventario de un producto. |
-| `DELETE` | `/api/products/:id` | Solo `ADMIN` | Elimina un producto del catálogo. |
+### Productos (`/api/products`)
+| Método | Ruta | Acceso |
+|---|---|---|
+| GET | `/` | Público (paginado y filtros) |
+| GET | `/slug/:slug` | Público |
+| GET | `/:id` | Público |
+| GET | `/admin` | ADMIN, EDITOR (incluye inactivos y `costPrice`) |
+| POST | `/` | ADMIN, EDITOR |
+| PUT | `/:id` | ADMIN, EDITOR |
+| PATCH | `/:id/stock` | ADMIN, EDITOR |
+| DELETE | `/:id` | ADMIN |
 
 ### Pedidos (`/api/orders`)
-| Método | Endpoint | Acceso | Descripción |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/api/orders` | Público / Cliente | Crea un nuevo pedido, valida y reserva stock, calcula totales y registra entrega. |
-| `GET` | `/api/orders?page=1&limit=10` | Solo `ADMIN` | Lista paginada de todas las órdenes registradas en el sistema. |
-| `GET` | `/api/orders/:id` | Autenticado / `ADMIN` | Obtiene el detalle de un pedido por su ID. |
-| `GET` | `/api/orders/code/:code` | Público | Permite a un cliente rastrear su pedido utilizando su código alfanumérico. |
-| `PATCH` | `/api/orders/:id/status` | Solo `ADMIN` | Actualiza el estado del pedido. Si se pasa a `cancelled`, repone stock automáticamente. |
-| `POST` | `/api/orders/:id/receipt` | Autenticado / `ADMIN` | Sube un comprobante de pago vinculado al pedido (multipart). |
-| `GET` | `/api/orders/:id/receipts` | Autenticado / `ADMIN` | Consulta los comprobantes de pago asociados al pedido. |
+| Método | Ruta | Acceso |
+|---|---|---|
+| POST | `/` | Público o autenticado (limitador sensible) |
+| GET | `/code/:code` | Público (vista limitada) / dueño o staff (completa) |
+| GET | `/my-orders` | Autenticado (paginado) |
+| GET | `/` | ADMIN, EDITOR (paginado, filtros `status`, `user`, `paymentMethod`) |
+| GET | `/:id` | Dueño o staff |
+| PATCH | `/:id/status` | ADMIN, EDITOR |
+| POST | `/:id/receipt` | Dueño o staff; invitado si el pedido es de invitado — campo `receipt` |
+| GET | `/:id/receipts` | Dueño o staff |
 
-### Entregas y Logística (`/api/deliveries`)
-| Método | Endpoint | Acceso | Descripción |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/api/deliveries?page=1&limit=10` | Solo `ADMIN` | Lista paginada de todas las órdenes de entrega y su estado logístico. |
-| `GET` | `/api/deliveries/:id` | Autenticado | Consulta el estado detallado de una entrega específica. |
-| `POST` | `/api/deliveries` | Solo `ADMIN` | Crea una orden de entrega manual vinculada a un pedido existente. |
-| `PATCH` | `/api/deliveries/:id/courier` | Solo `ADMIN` | Asigna un repartidor (con rol `COURIER`) a la entrega. |
-| `PATCH` | `/api/deliveries/:id/status` | `ADMIN` / `COURIER` | Actualiza el estado logístico (`IN_TRANSIT`, `DELIVERED`, `FAILED`). |
-| `POST` | `/api/deliveries/:id/receipt` | `ADMIN` / `COURIER` | Sube un comprobante o constancia de entrega (multipart). |
-| `GET` | `/api/deliveries/:id/receipts` | Autenticado | Consulta los comprobantes de entrega registrados. |
+### Entregas (`/api/deliveries`)
+| Método | Ruta | Acceso |
+|---|---|---|
+| GET | `/` | ADMIN, EDITOR, COURIER (el repartidor ve solo las suyas) |
+| GET | `/order/:orderId` | Dueño del pedido, repartidor asignado o staff |
+| GET | `/:id` | Repartidor asignado, dueño del pedido o staff |
+| POST | `/` | ADMIN, EDITOR |
+| PATCH | `/:id/courier` | ADMIN, EDITOR |
+| PATCH | `/:id/status` | ADMIN, EDITOR, repartidor asignado |
+| POST | `/:id/receipt` | ADMIN, EDITOR, repartidor asignado — campo `receipt` |
+| GET | `/:id/receipts` | Repartidor asignado, dueño del pedido o staff |
 
-### Generador de Mocks (`/api/mocks`)
-| Método | Endpoint | Acceso | Descripción |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/api/mocks/users?qty=10` | Público | Genera usuarios ficticios en memoria sin persistir. |
-| `GET` | `/api/mocks/couriers?qty=5` | Público | Genera repartidores simulados en memoria con rol `COURIER`. |
-| `GET` | `/api/mocks/orders?qty=10` | Público | Genera órdenes de compra simuladas en memoria. |
-| `GET` | `/api/mocks/deliveries?qty=5` | Público | Genera órdenes de entrega simuladas en memoria. |
-| `POST` | `/api/mocks/seed` | Solo Dev / Test | Inserta registros sintéticos relacionales en la base de datos (bloqueado en producción). |
+### Internos (`/api/mocks`, `/api/logger`)
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET | `/api/mocks/users?qty=` | Usuarios simulados (no se guardan) |
+| GET | `/api/mocks/couriers?qty=` | Repartidores simulados |
+| GET | `/api/mocks/products?qty=` | Perfumes simulados |
+| GET | `/api/mocks/orders?qty=` | Pedidos simulados con totales coherentes |
+| GET | `/api/mocks/deliveries?qty=` | Entregas simuladas |
+| POST | `/api/mocks/seed` | Inserta datos relacionados en la base (bloqueado en producción) |
+| GET | `/api/logger/test` | Emite un log de cada nivel |
 
-### Diagnóstico, Logging y Health Check
-| Método | Endpoint | Acceso | Descripción |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/api/health` | Público | Health check de la API (retorna status `ok`, uptime, ambiente y timestamp). |
-| `GET` | `/api/logger/test` | Solo Dev / Test | Emite registros de prueba en los 6 niveles jerárquicos de Winston (bloqueado en producción). |
+En desarrollo y test son libres. En producción piden token de ADMIN y `POST /api/mocks/seed` está bloqueado.
 
----
-
-## 12. Sistema de Carga de Archivos (Multer)
-
-La gestión de subida de archivos está implementada mediante **Multer** de forma centralizada en `src-backend/config/multer.config.js` y `src-backend/middlewares/upload.middleware.js`:
-
-### Organización de Carpetas en Disco:
-Los archivos subidos se distribuyen automáticamente según su categoría dentro de `uploads/`:
-```text
-uploads/
-  ├── users/             # Documentos personales de clientes (DNI, identificación)
-  ├── licenses/          # Licencias de conducir de repartidores (COURIER)
-  ├── receipts/          # Comprobantes de pago y transferencias de pedidos
-  └── delivery-receipts/ # Constancias y remitos de entrega firmados
-```
-
-### Reglas de Seguridad y Validación:
-- **Tipos MIME permitidos:** `image/jpeg`, `image/jpg`, `image/png`, `image/webp`, `application/pdf`.
-- **Extensiones permitidas:** `.jpg`, `.jpeg`, `.png`, `.webp`, `.pdf`.
-- **Tamaño máximo por archivo:** `5 MB` (`5 * 1024 * 1024` bytes).
-- **Nombres únicos:** Se generan nombres sin colisiones utilizando prefijo temporal y un sufijo criptográfico aleatorio:
-  `{timestamp}-{hex}-{sanitizedOriginalName}`.
-- **Limpieza Automática:** Si ocurre un error durante el procesamiento o la inserción en MongoDB, el middleware elimina automáticamente el archivo físico del disco (`cleanupFile`) evitando archivos huérfanos.
-
-### Metadatos en MongoDB:
-Los esquemas de `User`, `Order` y `Delivery` registran subdocumentos con los siguientes campos (nunca se almacena el contenido binario en la base de datos):
+### Formato de errores
 ```json
-{
-  "originalName": "factura_compra.pdf",
-  "filename": "1732298765432-8f9a1b-factura_compra.pdf",
-  "path": "uploads/receipts/1732298765432-8f9a1b-factura_compra.pdf",
-  "mimetype": "application/pdf",
-  "size": 1048576,
-  "documentType": "payment_receipt",
-  "uploadedAt": "2026-11-22T18:00:00.000Z"
-}
+{ "status": "error", "code": "VALIDATION_ERROR", "message": "El apellido es requerido",
+  "details": [{ "field": "lastName", "message": "El apellido es requerido" }] }
 ```
+Códigos frecuentes: `400` validación / JSON inválido / ID inválido, `401` sin token o token inválido/vencido, `403` sin permisos, `404` recurso o ruta inexistente, `409` stock insuficiente, duplicado o transición inválida, `413` cuerpo o archivo demasiado grande, `429` demasiadas solicitudes, `503` base de datos no disponible. En producción los errores 500 responden un mensaje genérico, sin stack.
 
-### Ejemplo de Petición con cURL:
+## 11. Carga de archivos (Multer)
+
+| Uso | Ruta | Campo | Carpeta |
+|---|---|---|---|
+| Documento de usuario | `POST /api/users/:id/documents` | `document` (+ `documentType`) | `uploads/users/` |
+| Comprobante de pago | `POST /api/orders/:id/receipt` | `receipt` (+ `documentType` opcional) | `uploads/receipts/` |
+| Comprobante de entrega | `POST /api/deliveries/:id/receipt` | `receipt` (+ `documentType` opcional) | `uploads/delivery-receipts/` |
+
+Por compatibilidad también se acepta el campo genérico `file`.
+
+Validaciones:
+- Máximo 5 MB y un archivo por request (`413 FILE_TOO_LARGE`).
+- Extensiones `.jpg`, `.jpeg`, `.png`, `.webp` y `.pdf`. La extensión tiene que coincidir con el MIME y con el contenido real del archivo: un `.jpg` que no es una imagen se rechaza y se borra.
+- El nombre lo genera el servidor (`users-<timestamp>-<aleatorio>.jpg`); el nombre original no se usa como ruta.
+- Si la operación falla, el archivo se borra.
+- Los archivos no son públicos: se consultan con `GET .../documents` o `.../receipts`, que verifican permisos.
+
+En MongoDB se guarda: `originalName`, `filename`, `path` (relativo, ej. `uploads/users/...`), `mimetype`, `size`, `documentType`, `uploadedBy`, `uploadedAt`.
+
 ```bash
-# Subir un comprobante a un pedido:
-curl -X POST http://localhost:5000/api/orders/6740bfa0.../receipt \
-  -H "Authorization: Bearer <TOKEN_JWT>" \
-  -F "receipt=@/ruta/a/mi_comprobante.pdf" \
-  -F "documentType=payment_receipt"
+curl -X POST http://localhost:5000/api/users/<ID>/documents \
+  -H "Authorization: Bearer <TOKEN>" \
+  -F "documentType=identification" \
+  -F "document=@dni.jpg"
 ```
 
----
+Tipos de documento de usuario: `identification`, `address_proof`, `tax_id`, `license`, `other`.
 
-## 13. Rendimiento, Escalabilidad y Paginación
+## 12. Paginación e índices
 
-Para garantizar una respuesta óptima del backend a medida que crece el volumen de datos, las principales colecciones implementan paginación a nivel de repositorio y base de datos con `skip()` y `limit()`.
-
-### Parámetros de Consulta:
-- `page`: Número de página solicitado (entero positivo, por defecto `1`).
-- `limit`: Cantidad de elementos por página (entero positivo, por defecto `10` en listados administrativos y `12` en catálogo público; tope máximo configurable).
-
-### Estructura de Respuesta Paginada Estandarizada:
-Cuando se solicita una colección paginada, la respuesta tiene la siguiente forma:
+Los listados aceptan `page` y `limit`. `limit` es 10 por defecto (50 en el catálogo) y como máximo 100; los valores inválidos se corrigen (`page=-3` → 1).
 
 ```json
 {
-  "status": "success",
-  "data": [
-    { "_id": "...", "name": "..." }
-  ],
-  "pagination": {
-    "total": 45,
-    "page": 1,
-    "limit": 10,
-    "totalPages": 5,
-    "hasNextPage": true,
-    "hasPrevPage": false,
-    "nextPage": 2,
-    "prevPage": null
-  }
+  "status": "success", "count": 10, "data": [ ... ],
+  "page": 1, "limit": 10, "total": 42, "totalPages": 5, "hasNextPage": true, "hasPrevPage": false,
+  "pagination": { "page": 1, "limit": 10, "total": 42, "totalPages": 5, "hasNextPage": true, "hasPrevPage": false, "results": 10 }
 }
 ```
 
-Colecciones con paginación integrada:
-- `/api/users` (Usuarios y clientes)
-- `/api/products` y `/api/products/admin` (Catálogo público y administrativo)
-- `/api/orders` (Órdenes de compra)
-- `/api/deliveries` (Despachos logísticos)
+Índices: email único y rol de usuarios; código único y `user + createdAt`, `status + createdAt` en pedidos; `sku`/`slug` únicos, `status + featured`, marca, género y categoría en productos; pedido, `courier + status` y `trackingCode` único en entregas. Las respuestas usan compresión gzip.
 
----
+## 13. Health check
 
-## 14. Health Check y Diagnóstico
+`GET /api/health` responde 200 si la API y MongoDB funcionan y 503 si la base no está conectada. No pide token ni tiene rate limiting.
 
-La API incluye un endpoint ligero de sondeo para balanceadores de carga, servicios de monitoreo o `HEALTHCHECK` de Docker:
-
-- **Endpoint:** `GET /api/health`
-- **Acceso:** Público
-- **Respuesta JSON:**
-  ```json
-  {
-    "status": "ok",
-    "message": "Bunker Imports API operational",
-    "environment": "development",
-    "uptime": 128.45,
-    "timestamp": "2026-11-22T20:15:00.000Z"
-  }
-  ```
-
-> [!NOTE]
-> Por motivos de seguridad, el health check nunca expone secretos, tokens, cadenas de conexión con contraseñas ni detalles de infraestructura interna.
-
----
-
-## 15. Docker y Despliegue en Contenedores
-
-El proyecto incluye soporte nativo para ejecución en contenedores:
-
-### Archivos de Configuración:
-- `Dockerfile`: Imagen optimizada basada en `node:20-alpine`, con creación de directorios para `uploads` y `logs`, asignación de permisos al usuario del sistema `node` (no-root) y directiva nativa de `HEALTHCHECK` contra `/api/health`.
-- `.dockerignore`: Excluye `node_modules`, `.env*`, `.git`, `tests/` y archivos de log para reducir el contexto de compilación.
-- `docker-compose.yml`: Orquesta el servicio de la aplicación Node.js junto con una base de datos `mongo:7.0-jammy`. Define volúmenes persistentes nombrados para no perder comprobantes ni registros tras reiniciar el contenedor.
-
-### Volúmenes Persistentes:
-- `bunker_uploads`: Persiste el contenido de `/app/uploads` (archivos subidos por clientes y repartidores).
-- `bunker_logs`: Persiste los logs generados en `/app/logs`.
-- `mongo_data`: Persiste la base de datos de MongoDB en `/data/db`.
-
-### Comandos de Ejecución con Docker:
-
-```bash
-# 1. Construir e iniciar todos los servicios en segundo plano:
-docker compose up -d --build
-
-# 2. Ver logs en tiempo real:
-docker compose logs -f app
-
-# 3. Verificar estado de los contenedores y health check:
-docker compose ps
-
-# 4. Detener los servicios:
-docker compose down
+```json
+{ "status": "success", "message": "Bunker Imports API operativa", "environment": "production",
+  "database": "connected", "uptime": "8s", "uptimeSeconds": 8, "timestamp": "2026-12-09T23:29:24.894Z" }
 ```
 
----
+## 14. Docker
 
-## 16. Restricciones y Seguridad en Producción
+- `Dockerfile` en dos etapas: la primera instala solo las dependencias de producción y la segunda copia el código sobre `node:22-alpine`. Corre con el usuario `node` y tiene un `HEALTHCHECK` contra `/api/health`. `.env`, logs, uploads y tests no entran en la imagen (`.dockerignore`).
+- `docker-compose.yml` levanta `api` y `mongo` (`mongo:7.0`). La API espera a que el healthcheck de Mongo pase (`condition: service_healthy`) y se conecta a `mongo:27017`. MongoDB no publica puertos hacia afuera.
+- Volúmenes: `mongo_data`, `bunker_uploads` (`/app/uploads`) y `bunker_logs` (`/app/logs`).
 
-El backend implementa salvaguardas automáticas cuando se ejecuta con `NODE_ENV=production`:
+En el `.env` tienen que estar `JWT_SECRET` y `MONGO_ROOT_PASSWORD`; si faltan, Compose no arranca y avisa cuál.
 
-1. **Endpoints de Desarrollo Bloqueados:**
-   - `POST /api/mocks/seed`: Responde inmediatamente con error `403 FORBIDDEN` para prevenir la inserción accidental de datos falsos sobre bases productivas.
-   - `GET /api/logger/test`: Deshabilitado en producción para evitar ensuciar los archivos de registro.
-2. **Archivos Excluidos del Repositorio:**
-   - El archivo de variables de entorno `.env` está estrictamente ignorado por `.gitignore`.
-   - La carpeta `uploads/` conserva su estructura con `.gitkeep` pero ignora cualquier archivo binario subido.
-   - Las carpetas `logs/` y `node_modules/` están completamente excluidas.
-3. **Manejo Centralizado de Errores:**
-   - La API nunca expone stack traces de errores a los clientes en producción.
+```bash
+docker compose up --build        # primer plano
+docker compose up -d --build     # segundo plano
+docker compose ps                # estado de los contenedores
+docker compose logs -f api       # salida de la API
+docker compose exec api sh -c "tail -n 50 logs/combined.log"
+docker compose exec api node src-backend/scripts/create-admin.js   # usa ADMIN_INITIAL_*
+docker compose down              # detener (conserva los volúmenes)
+docker compose down -v           # detener y borrar base, uploads y logs
+```
 
----
+Con la versión vieja de Compose el comando es `docker-compose`.
 
-## 17. Acceso a Swagger
+## 15. Seguridad
 
-La API cuenta con documentación interactiva generada con **Swagger / OpenAPI 3.0**:
+- `helmet`, CORS configurable, sin `x-powered-by` y JSON de hasta 100 KB.
+- Como estáticos solo se sirven la tienda (`/`, `/index.html`, `/src`) y el panel (`/admin`). El código del backend, `package.json`, `.env`, `logs/`, `uploads/` y `tests/` dan 404.
+- Rate limiting general en `/api` (salvo health y docs) y limitadores propios para login, registro, operaciones sensibles y endpoints internos. Al superarlos responde `429 TOO_MANY_REQUESTS`.
+- En producción mocks y logger piden ADMIN, el seed está bloqueado y no se crean usuarios de prueba.
+- Los logs ocultan contraseñas, tokens, secretos y credenciales de MongoDB.
 
-- **URL de la documentación:** [http://localhost:5000/api/docs](http://localhost:5000/api/docs)
+## 16. Swagger
 
-### Uso de la interfaz interactiva:
-1. Navegá a la URL indicada con el servidor en marcha.
-2. Podés inspeccionar cada endpoint, los parámetros de paginación (`page`, `limit`), esquemas de carga de archivos (multipart) y modelos de respuesta.
-3. **Autenticación en Swagger:**
-   - Hacé una petición al endpoint `POST /api/users/login` con tus credenciales administrativas.
-   - Copiá el token JWT recibido en la respuesta.
-   - Hacé clic en el botón verde **Authorize** (arriba a la derecha en Swagger).
-   - Pegá el token en el campo `Value` (sin necesidad de escribir "Bearer ") y hacé clic en **Authorize**.
-   - A partir de ese momento, podrás ejecutar peticiones protegidas directamente desde Swagger.
+- UI: http://localhost:5000/api/docs
+- JSON: http://localhost:5000/api/docs.json
 
----
+Documenta todas las rutas con sus parámetros, respuestas de error y los schemas `User`, `Product`, `Order`, `Delivery`, `SuccessResponse`, `PaginatedResponse` y `ErrorResponse`. Para probar rutas protegidas, hacer login en `POST /api/users/login` y pegar el `token` en **Authorize**.
 
-## 18. Sistema de Mocks
+## 17. Mocks
 
-El módulo de mocks utiliza la librería `@faker-js/faker` y permite generar grandes volúmenes de datos sintéticos realistas con nombres hispanos, direcciones locales, teléfonos y montos consistentes:
+Los endpoints `GET /api/mocks/*` generan datos con Faker sin guardarlos: usuarios con emails `@example.com`, perfumes de las marcas del catálogo, pedidos con los totales calculados como en la tienda y entregas.
 
-- **Generación en Memoria (Lectura inmediata):**
-  - Permite evaluar el formato de respuesta sin escribir en la base de datos ni alterar datos reales.
-  - Parámetro de consulta `qty` configurable (mínimo: 1, máximo: 100).
-  - Validación de cantidad: si se pasa un número negativo, cero o un texto no numérico, el sistema responde con error `400 INVALID_MOCK_QUANTITY`.
-- **Carga de Datos de Prueba en Base de Datos (`POST /api/mocks/seed`):**
-  - Permite poblar masivamente la base con usuarios, couriers, pedidos y entregas vinculadas.
-  - Bloqueado automáticamente en entornos de producción.
+`POST /api/mocks/seed` con `{ "users": 5, "couriers": 2, "products": 5, "orders": 5, "deliveries": 3 }` los guarda relacionados entre sí: los pedidos usan esos usuarios y perfumes y descuentan stock. Máximo 50 por tipo y no más entregas que pedidos.
 
----
+## 18. Logs (Winston)
 
-## 19. Sistema de Logging
+Niveles: `fatal`, `error`, `warning`, `info`, `http`, `debug`.
 
-El logging de la aplicación está implementado con **Winston** y sigue buenas prácticas de observabilidad:
+| Entorno | Consola | Archivos |
+|---|---|---|
+| development | Sí | `logs/error.log` (errores) y `logs/combined.log` (desde `LOG_LEVEL`) |
+| production | Solo con `LOG_CONSOLE=true` | Igual que en desarrollo |
+| test | No | No |
 
-### Niveles de Registro Personalizados:
-Implementa 6 niveles jerárquicos ordenados por severidad:
-1. `fatal` (0) — Errores críticos que impiden la continuidad del servicio.
-2. `error` (1) — Errores de ejecución en peticiones o servicios.
-3. `warning` (2) — Advertencias operativas (ej: stock bajo, desconexiones recuperadas).
-4. `info` (3) — Información de ciclo de vida (inicio del servidor, conexión a BD).
-5. `http` (4) — Registro de peticiones entrantes.
-6. `debug` (5) — Información detallada para depuración en desarrollo.
+Los archivos rotan a los 5 MB y se guardan los últimos 5. Cada request se registra en nivel `http`, los errores 4xx en `warning` y los 5xx en `error` con el stack (que no se envía al cliente en producción).
 
-### Comportamiento según Entorno:
-- **Desarrollo (`development`):** Mensajes coloreados por consola con marcas de tiempo legibles y nivel `debug`. Escritura paralela en archivos locales.
-- **Testing (`test`):** Consola silenciada para mantener limpia la salida de las pruebas automatizadas.
-- **Producción (`production`):** Registra eventos desde nivel `info` en adelante en formato estructurado JSON.
+## 19. Tests
 
-### Rotación Diaria de Archivos (`logs/`):
-- `logs/error-YYYY-MM-DD.log`: Almacena exclusivamente advertencias y errores (`warning`, `error`, `fatal`), con rotación diaria y retención de 14 días.
-- `logs/combined-YYYY-MM-DD.log`: Almacena el historial completo de eventos, con tamaño máximo de 20 MB por archivo y retención de 7 días.
-
----
-
-## 20. Cómo Ejecutar los Tests
-
-El proyecto cuenta con una suite completa de **57 tests funcionales automatizados** desarrollados con **Mocha**, **Chai** y **Supertest**:
-
-### Ejecución de los tests:
 ```bash
 npm test
 ```
 
-### Ejecución en modo observador:
-```bash
-npm run test:watch
-```
+- Corre con `NODE_ENV=test` y no necesita `.env`.
+- Usa `MONGO_URI_TEST` si tiene "test" en el nombre, es distinta de la base principal y responde. Si no, levanta MongoDB en memoria. Antes de vaciar una base verifica que sea de test.
+- Los archivos subidos van a una carpeta temporal del sistema, no a `uploads/`.
 
-### Cobertura de la Suite (57 tests passing):
-- `tests/users.test.js` (8 tests): Registro de clientes, prevención de duplicados, hashing de contraseñas, login con JWT, validación de credenciales inválidas, consulta de perfil y control de accesos administrativos.
-- `tests/products.test.js` (8 tests): Catálogo público sin costos, visibilidad de `costPrice` para rol `ADMIN`, consultas por ID y por slug, creación de productos y rechazo de precios o stocks inválidos.
-- `tests/orders.test.js` (8 tests): Creación de pedidos con cálculo automático de totales en servidor, verificación de stock insuficiente, rechazo de pedidos vacíos o cantidades negativas, búsqueda por código y reposición automática de stock tras cancelación.
-- `tests/deliveries.test.js` (7 tests): Creación de entregas vinculadas a pedidos, asignación de repartidores con rol `COURIER`, rechazo si el usuario asignado no es repartidor y transición de estados logísticos.
-- `tests/mocks.test.js` (6 tests): Endpoints en memoria de usuarios, repartidores, pedidos y entregas, validaciones de límite y el endpoint de inserción en base de datos.
-- `tests/logger.test.js` (2 tests): Diagnóstico de los 6 niveles en `/api/logger/test` y captura de rutas inexistentes (404).
-- `tests/swagger.test.js` (2 tests): Disponibilidad de la interfaz Swagger UI y health check de la API.
-- `tests/uploads.test.js` (10 tests): Subida de documentos de usuario con Multer, validación de tipos de documento, rechazo de archivos sin contenido o tipos no permitidos, carga de comprobantes de pedidos y de entregas.
-- `tests/performance.test.js` (6 tests): Paginación en `/api/users`, `/api/orders`, `/api/deliveries`, `/api/products` (verificando estructura `results`/`data`, `total`, `page`, `limit`, `totalPages`, flags booleanos) y verificación de respuesta de `/api/health`.
+Qué se prueba: usuarios y login, roles y acceso a recursos ajenos, productos (CRUD, filtros, paginación), pedidos (totales, stock, compras simultáneas, estados, seguimiento), el flujo completo de una compra, entregas, Multer (archivos falsos, tamaño, nombres, permisos), mocks, manejo de errores, rate limiting, configuración, health check, logger y Swagger.
 
----
+## 20. Usuarios de prueba
 
-## 21. Credenciales de Prueba
+Se crean solo en desarrollo, con `npm run seed` o al usar la base en memoria.
 
-Para probar el sistema completo tras ejecutar `npm run seed`:
+| Rol | Email | Contraseña |
+|---|---|---|
+| ADMIN | `ADMIN_INITIAL_EMAIL` o `admin@bunkerimports.com` | `ADMIN_INITIAL_PASSWORD` o `Admin123!` |
+| COURIER | `courier@bunkerimports.com` | `Courier123!` |
 
-### Usuario Administrador (Acceso al panel y operaciones protegidas)
-- **URL de Login:** [http://localhost:5000/admin/login.html](http://localhost:5000/admin/login.html)
-- **Email:** `admin@bunkerimports.com`
-- **Contraseña:** `Admin123!`
-- **Rol:** `ADMIN`
+Login del panel: http://localhost:5000/admin/login.html
 
-### Usuario Repartidor (Logística y despachos)
-- **Email:** `courier@bunkerimports.com`
-- **Contraseña:** `Courier123!`
-- **Rol:** `COURIER`
+## 21. Licencia
 
----
-
-## 22. Licencia y Créditos
-
-Proyecto desarrollado como trabajo integrador de Backend para la plataforma **BUNKER IMPORTS**. Todos los derechos reservados.
+Trabajo integrador de Backend para BUNKER IMPORTS. Todos los derechos reservados.

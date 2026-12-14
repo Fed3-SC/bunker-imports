@@ -1,13 +1,10 @@
-// ============================================================
-// BUNKER IMPORTS — ADMIN CORE CONTROLLER
-// Sidebar, Topbar, Modales, Alertas y Protección de Rutas
-// ============================================================
+// Base del panel: sidebar, topbar, modales, alertas y control de sesión
 
 'use strict';
 
 const AdminCore = (() => {
 
-  // ─── TOAST NOTIFICATION ─────────────────────────────────
+  // Toast notification
   const Toast = {
     show(message, type = 'success', duration = 3000) {
       let container = document.querySelector('.admin-toast-container');
@@ -43,7 +40,7 @@ const AdminCore = (() => {
     }
   };
 
-  // ─── MODAL CONTROLLERS ──────────────────────────────────
+  // Modal controllers
   function openModal(modalId) {
     const el = document.getElementById(modalId);
     if (el) {
@@ -60,7 +57,7 @@ const AdminCore = (() => {
     }
   }
 
-  // ─── RENDERIZADO DE SIDEBAR DINÁMICO ────────────────────
+  // Renderizado de sidebar dinámico
   function renderSidebar(activeKey = 'dashboard') {
     const sidebarEl = document.getElementById('adminSidebar');
     if (!sidebarEl) return;
@@ -149,7 +146,7 @@ const AdminCore = (() => {
     });
   }
 
-  // ─── RENDERIZADO DE TOPBAR ──────────────────────────────
+  // Renderizado de topbar
   function renderTopbar(pageTitle = 'Dashboard') {
     const topbarEl = document.getElementById('adminTopbar');
     if (!topbarEl) return;
@@ -175,7 +172,7 @@ const AdminCore = (() => {
     });
   }
 
-  // ─── INICIALIZACIÓN Y GUARD DE SEGURIDAD ────────────────
+  // Inicialización y guard de seguridad
   function init(activeKey, pageTitle) {
     if (!window.BunkerData || !window.BunkerData.AuthService) {
       console.error('Data layer not loaded');

@@ -1,7 +1,4 @@
-/* ============================================================
-   BUNKER IMPORTS — ADMIN PANEL DESIGN SYSTEM
-   Dark SaaS · Luxury Gold · Professional Operations Software
-   ============================================================ */
+/* Estilos del panel de administración */
 
 :root {
   --admin-bg:           #07070A;
@@ -62,13 +59,13 @@ a { color: inherit; text-decoration: none; }
 button { cursor: pointer; border: none; background: none; font-family: inherit; }
 input, select, textarea { font-family: inherit; }
 
-/* ─── ADMIN LAYOUT ───────────────────────────────────────── */
+/* ADMIN layout */
 .admin-wrapper {
   display: flex;
   min-height: 100vh;
 }
 
-/* ─── SIDEBAR ────────────────────────────────────────────── */
+/* Sidebar */
 .admin-sidebar {
   width: var(--sidebar-width);
   background: var(--admin-sidebar);
@@ -219,7 +216,7 @@ input, select, textarea { font-family: inherit; }
   letter-spacing: 0.05em;
 }
 
-/* ─── MAIN CONTENT AREA ──────────────────────────────────── */
+/* Main content area */
 .admin-main {
   flex: 1;
   margin-left: var(--sidebar-width);
@@ -290,7 +287,7 @@ input, select, textarea { font-family: inherit; }
   flex: 1;
 }
 
-/* ─── METRIC CARDS ───────────────────────────────────────── */
+/* Metric cards */
 .metrics-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -359,7 +356,7 @@ input, select, textarea { font-family: inherit; }
   font-weight: 700;
 }
 
-/* ─── PANELS & CARDS ─────────────────────────────────────── */
+/* Panels & cards */
 .admin-card {
   background: var(--admin-card);
   border: 1px solid var(--admin-border);
@@ -390,7 +387,7 @@ input, select, textarea { font-family: inherit; }
   margin-top: 2px;
 }
 
-/* ─── TABLES ─────────────────────────────────────────────── */
+/* Tables */
 .table-responsive {
   width: 100%;
   overflow-x: auto;
@@ -435,7 +432,7 @@ input, select, textarea { font-family: inherit; }
   border: 1px solid var(--admin-border);
 }
 
-/* ─── STATUS PILLS ───────────────────────────────────────── */
+/* Status pills */
 .status-pill {
   display: inline-flex;
   align-items: center;
@@ -481,7 +478,7 @@ input, select, textarea { font-family: inherit; }
   color: var(--status-purple);
 }
 
-/* ─── BUTTONS ────────────────────────────────────────────── */
+/* Buttons */
 .admin-btn {
   display: inline-flex;
   align-items: center;
@@ -554,7 +551,7 @@ input, select, textarea { font-family: inherit; }
   background: var(--admin-elevated);
 }
 
-/* ─── FORM CONTROLS ──────────────────────────────────────── */
+/* Form controls */
 .admin-form-group {
   margin-bottom: 20px;
 }
@@ -614,7 +611,7 @@ input, select, textarea { font-family: inherit; }
   cursor: pointer;
 }
 
-/* ─── FILTERS & SEARCH TOOLBAR ───────────────────────────── */
+/* Filters & search toolbar */
 .admin-toolbar {
   display: flex;
   align-items: center;
@@ -662,7 +659,7 @@ input, select, textarea { font-family: inherit; }
   flex-wrap: wrap;
 }
 
-/* ─── MODALS ─────────────────────────────────────────────── */
+/* Modals */
 .admin-modal-backdrop {
   position: fixed;
   inset: 0;
@@ -737,7 +734,7 @@ input, select, textarea { font-family: inherit; }
   background: var(--admin-sidebar);
 }
 
-/* ─── CHARTS (SVG NATIVE) ────────────────────────────────── */
+/* Charts (SVG native) */
 .chart-container {
   width: 100%;
   height: 220px;
@@ -777,7 +774,7 @@ input, select, textarea { font-family: inherit; }
   margin-top: 8px;
 }
 
-/* ─── TOASTS ─────────────────────────────────────────────── */
+/* Toasts */
 .admin-toast-container {
   position: fixed;
   bottom: 24px;
@@ -807,7 +804,7 @@ input, select, textarea { font-family: inherit; }
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* ─── RESPONSIVE ─────────────────────────────────────────── */
+/* Responsive */
 @media (max-width: 992px) {
   .admin-sidebar {
     transform: translateX(-100%);

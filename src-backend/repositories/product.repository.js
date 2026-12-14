@@ -1,90 +1,77 @@
 'use strict';
 
 const Product = require('../models/product.model');
+const { PRODUCT_STATUS, PAGINATION } = require('../constants');
+const { parsePagination, buildPage, escapeRegex } = require('../utils/pagination');
+
+const SORT_MAP = {
+  'price-asc': { price: 1 },
+  'price-desc': { price: -1 },
+  'name-asc': { name: 1 },
+  'name-desc': { name: -1 },
+  rating: { rating: -1 },
+  bestseller: { bestseller: -1, createdAt: -1 },
+  newest: { createdAt: -1 }
+};
+
+function buildCatalogQuery(filters = {}) {
+  const query = {};
+  if (filters.status) query.status = filters.status;
+  if (filters.excludeInactive) query.status = { $ne: PRODUCT_STATUS.INACTIVE };
+  if (filters.brand) query.brand = new RegExp(`^${escapeRegex(filters.brand)}$`, 'i');
+  if (filters.gender) query.gender = filters.gender;
+  if (filters.category) query.category = filters.category;
+  if (filters.featured) query.featured = true;
+  if (filters.bestseller) query.bestseller = true;
+  if (filters.newArrival) query.newArrival = true;
+  if (filters.hasDiscount) query.discount = { $gt: 0 };
+  if (filters.inStock) query.stock = { $gt: 0 };
+  if (filters.search) {
+    const q = new RegExp(escapeRegex(String(filters.search).slice(0, 100)), 'i');
+    query.$or = [
+      { name: q }, { brand: q }, { brandName: q }, { tags: q },
+      { shortDescription: q }, { fragranceFamily: q }
+    ];
+  }
+  if (filters.priceMin !== undefined || filters.priceMax !== undefined) {
+    query.price = {};
+    if (filters.priceMin !== undefined) query.price.$gte = Number(filters.priceMin);
+    if (filters.priceMax !== undefined) query.price.$lte = Number(filters.priceMax);
+  }
+  return query;
+}
 
 const productRepository = {
-  // Obtener todos (sin costPrice) con soporte de paginación
+  // Catálogo (sin costPrice) siempre paginado
   async findAll(filters = {}, pagination = {}) {
-    const query = {};
-    if (filters.status) query.status = filters.status;
-    if (filters.brand) query.brand = filters.brand;
-    if (filters.gender) query.gender = filters.gender;
-    if (filters.category) query.category = filters.category;
-    if (filters.featured) query.featured = true;
-    if (filters.bestseller) query.bestseller = true;
-    if (filters.newArrival) query.newArrival = true;
-    if (filters.hasDiscount) query.discount = { $gt: 0 };
-    if (filters.search) {
-      const q = new RegExp(filters.search, 'i');
-      query.$or = [
-        { name: q }, { brandName: q }, { tags: q },
-        { shortDescription: q }, { fragranceFamily: q }
-      ];
-    }
-    if (filters.priceMin || filters.priceMax) {
-      query.price = {};
-      if (filters.priceMin) query.price.$gte = Number(filters.priceMin);
-      if (filters.priceMax) query.price.$lte = Number(filters.priceMax);
-    }
+    const query = buildCatalogQuery(filters);
+    const sort = SORT_MAP[filters.sortBy] || { featured: -1, createdAt: -1 };
+    const pageInfo = parsePagination(pagination, PAGINATION.PRODUCTS_DEFAULT_LIMIT);
 
-    const sortMap = {
-      'price-asc': { price: 1 },
-      'price-desc': { price: -1 },
-      'name-asc': { name: 1 },
-      'name-desc': { name: -1 },
-      'rating': { rating: -1 },
-      'bestseller': { bestseller: -1 }
-    };
-    const sort = sortMap[filters.sortBy] || { featured: -1, createdAt: -1 };
-
-    const total = await Product.countDocuments(query);
-    const page = Math.max(1, parseInt(pagination.page, 10) || 1);
-    const limit = Math.min(100, Math.max(1, parseInt(pagination.limit, 10) || 50));
-    const skip = (page - 1) * limit;
-    const totalPages = Math.ceil(total / limit) || 1;
-
-    let mongoQuery = Product.find(query).sort(sort);
-    if (pagination.page || pagination.limit) {
-      const results = await mongoQuery.skip(skip).limit(limit);
-      return {
-        results,
-        total,
-        page,
-        limit,
-        totalPages,
-        hasNextPage: page < totalPages,
-        hasPrevPage: page > 1
-      };
-    }
-
-    const results = await mongoQuery;
-    return results;
+    const [total, results] = await Promise.all([
+      Product.countDocuments(query),
+      Product.find(query).sort(sort).skip(pageInfo.skip).limit(pageInfo.limit)
+    ]);
+    return buildPage(results, total, pageInfo);
   },
 
-  // Obtener todos para admin (incluye costPrice y inactivos)
+  // Listado del panel (incluye costPrice e inactivos) siempre paginado
   async findAllAdmin(filters = {}, pagination = {}) {
-    const total = await Product.countDocuments();
-    const page = Math.max(1, parseInt(pagination.page, 10) || 1);
-    const limit = Math.min(100, Math.max(1, parseInt(pagination.limit, 10) || 50));
-    const skip = (page - 1) * limit;
-    const totalPages = Math.ceil(total / limit) || 1;
+    const query = buildCatalogQuery(filters);
+    const pageInfo = parsePagination(pagination, PAGINATION.PRODUCTS_DEFAULT_LIMIT);
 
-    let mongoQuery = Product.find().sort({ createdAt: -1 }).select('+costPrice');
-    if (pagination.page || pagination.limit) {
-      const results = await mongoQuery.skip(skip).limit(limit);
-      return {
-        results,
-        total,
-        page,
-        limit,
-        totalPages,
-        hasNextPage: page < totalPages,
-        hasPrevPage: page > 1
-      };
-    }
+    const [total, results] = await Promise.all([
+      Product.countDocuments(query),
+      Product.find(query).sort({ createdAt: -1 }).select('+costPrice').skip(pageInfo.skip).limit(pageInfo.limit)
+    ]);
+    return buildPage(results, total, pageInfo);
+  },
 
-    const results = await mongoQuery;
-    return results;
+  // Productos vendibles (con stock) para generar pedidos de prueba
+  async findSellable(limit = 50) {
+    return Product.find({ status: PRODUCT_STATUS.AVAILABLE, stock: { $gt: 0 } })
+      .sort({ createdAt: -1 })
+      .limit(Math.min(limit, PAGINATION.MAX_LIMIT));
   },
 
   async findById(id) {
@@ -96,7 +83,7 @@ const productRepository = {
   },
 
   async findBySlug(slug) {
-    return Product.findOne({ slug: slug.toLowerCase() });
+    return Product.findOne({ slug: String(slug).toLowerCase() });
   },
 
   async create(data) {
@@ -112,50 +99,46 @@ const productRepository = {
     return Product.findByIdAndDelete(id);
   },
 
-  // Actualizar stock directamente (operación atómica)
+  // Ajuste manual de stock desde el panel. No reactiva productos inactivos.
   async updateStock(id, newStock) {
-    const status = newStock <= 0 ? 'soldout' : 'active';
-    return Product.findByIdAndUpdate(
-      id,
-      { stock: newStock, status },
+    const product = await Product.findById(id);
+    if (!product) return null;
+    product.stock = newStock;
+    if (product.status !== PRODUCT_STATUS.INACTIVE) {
+      product.status = newStock <= 0 ? PRODUCT_STATUS.OUT_OF_STOCK : PRODUCT_STATUS.AVAILABLE;
+    }
+    return product.save();
+  },
+
+  // Descuenta stock en una sola operación; null si no alcanza o está inactivo
+  async reserveStock(id, qty) {
+    const product = await Product.findOneAndUpdate(
+      { _id: id, stock: { $gte: qty }, status: { $ne: PRODUCT_STATUS.INACTIVE } },
+      { $inc: { stock: -qty } },
       { returnDocument: 'after' }
     );
+    if (product && product.stock <= 0 && product.status === PRODUCT_STATUS.AVAILABLE) {
+      await Product.updateOne(
+        { _id: id, stock: { $lte: 0 }, status: PRODUCT_STATUS.AVAILABLE },
+        { status: PRODUCT_STATUS.OUT_OF_STOCK }
+      );
+      product.status = PRODUCT_STATUS.OUT_OF_STOCK;
+    }
+    return product;
   },
 
-  // Decrementar stock de varios productos (usado al crear pedido)
-  async decrementStocks(items) {
-    const promises = items.map(item =>
-      Product.findByIdAndUpdate(
-        item.product,
-        { $inc: { stock: -item.qty } },
-        { returnDocument: 'after' }
-      ).then(product => {
-        if (product && product.stock <= 0) {
-          product.status = 'soldout';
-          return product.save();
-        }
-        return product;
-      })
+  // Devuelve stock (cancelaciones o reversión de una reserva parcial)
+  async releaseStock(id, qty) {
+    const product = await Product.findByIdAndUpdate(
+      id,
+      { $inc: { stock: qty } },
+      { returnDocument: 'after' }
     );
-    return Promise.all(promises);
-  },
-
-  // Incrementar stock (para devoluciones por cancelación)
-  async incrementStocks(items) {
-    const promises = items.map(item =>
-      Product.findByIdAndUpdate(
-        item.product,
-        { $inc: { stock: item.qty } },
-        { returnDocument: 'after' }
-      ).then(product => {
-        if (product && product.stock > 0 && product.status === 'soldout') {
-          product.status = 'active';
-          return product.save();
-        }
-        return product;
-      })
-    );
-    return Promise.all(promises);
+    if (product && product.stock > 0 && product.status === PRODUCT_STATUS.OUT_OF_STOCK) {
+      await Product.updateOne({ _id: id, status: PRODUCT_STATUS.OUT_OF_STOCK }, { status: PRODUCT_STATUS.AVAILABLE });
+      product.status = PRODUCT_STATUS.AVAILABLE;
+    }
+    return product;
   },
 
   async count() {

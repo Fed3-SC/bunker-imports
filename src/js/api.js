@@ -1,7 +1,4 @@
-// ============================================================
-// BUNKER IMPORTS — CLIENT API ADAPTER
-// Comunicación HTTP centralizada con el Backend Node.js / MongoDB
-// ============================================================
+// Cliente HTTP de la tienda y el panel para la API del backend
 
 'use strict';
 
@@ -88,7 +85,7 @@
     setToken,
     getCurrentUser,
 
-    // ── Autenticación ─────────────────────────────
+    // Autenticación
     auth: {
       async login(email, password) {
         const res = await request('/users/login', {
@@ -126,7 +123,7 @@
       }
     },
 
-    // ── Productos ─────────────────────────────────
+    // Productos
     products: {
       async getAll(filters = {}) {
         const params = new URLSearchParams();
@@ -180,7 +177,7 @@
       }
     },
 
-    // ── Pedidos (Checkout y Admin) ────────────────
+    // Pedidos (Checkout y Admin)
     orders: {
       async create(orderData) {
         return request('/orders', {
@@ -212,7 +209,7 @@
       }
     },
 
-    // ── Entregas ──────────────────────────────────
+    // Entregas
     deliveries: {
       async getAll() {
         return request('/deliveries');
@@ -237,7 +234,7 @@
       }
     },
 
-    // ── Mocks y Diagnóstico ───────────────────────
+    // Mocks y Diagnóstico
     mocks: {
       async seed(options = {}) {
         return request('/mocks/seed', {
@@ -253,7 +250,7 @@
       }
     },
 
-    // ── Sincronización Progresiva con DataStore ───
+    // Sincronización Progresiva con DataStore
     async syncWithBackend() {
       try {
         const response = await this.products.getAll();

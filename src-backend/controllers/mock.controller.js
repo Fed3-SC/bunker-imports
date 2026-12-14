@@ -2,16 +2,14 @@
 
 const mockService = require('../services/mock.service');
 
+function listResponse(res, data) {
+  res.status(200).json({ status: 'success', count: data.length, data });
+}
+
 const mockController = {
   getUsers(req, res, next) {
     try {
-      const qty = req.query.qty || 5;
-      const data = mockService.generateUsers(qty);
-      res.status(200).json({
-        status: 'success',
-        count: data.length,
-        data
-      });
+      listResponse(res, mockService.generateUsers(req.query.qty ?? 5));
     } catch (error) {
       next(error);
     }
@@ -19,13 +17,15 @@ const mockController = {
 
   getCouriers(req, res, next) {
     try {
-      const qty = req.query.qty || 5;
-      const data = mockService.generateCouriers(qty);
-      res.status(200).json({
-        status: 'success',
-        count: data.length,
-        data
-      });
+      listResponse(res, mockService.generateCouriers(req.query.qty ?? 5));
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  getProducts(req, res, next) {
+    try {
+      listResponse(res, mockService.generateProducts(req.query.qty ?? 5));
     } catch (error) {
       next(error);
     }
@@ -33,13 +33,7 @@ const mockController = {
 
   async getOrders(req, res, next) {
     try {
-      const qty = req.query.qty || 5;
-      const data = await mockService.generateOrders(qty);
-      res.status(200).json({
-        status: 'success',
-        count: data.length,
-        data
-      });
+      listResponse(res, await mockService.generateOrders(req.query.qty ?? 5));
     } catch (error) {
       next(error);
     }
@@ -47,13 +41,7 @@ const mockController = {
 
   getDeliveries(req, res, next) {
     try {
-      const qty = req.query.qty || 5;
-      const data = mockService.generateDeliveries(qty);
-      res.status(200).json({
-        status: 'success',
-        count: data.length,
-        data
-      });
+      listResponse(res, mockService.generateDeliveries(req.query.qty ?? 5));
     } catch (error) {
       next(error);
     }
@@ -61,18 +49,16 @@ const mockController = {
 
   async seed(req, res, next) {
     try {
+      const body = req.body || {};
       const params = {
-        users: req.body.users || req.query.users || req.query.qty || 5,
-        couriers: req.body.couriers || req.query.couriers || 2,
-        orders: req.body.orders || req.query.orders || 5,
-        deliveries: req.body.deliveries || req.query.deliveries || 3
+        users: body.users ?? req.query.users ?? 5,
+        couriers: body.couriers ?? req.query.couriers ?? 2,
+        products: body.products ?? req.query.products ?? 0,
+        orders: body.orders ?? req.query.orders ?? 5,
+        deliveries: body.deliveries ?? req.query.deliveries ?? 3
       };
-
       const result = await mockService.seed(params);
-      res.status(201).json({
-        status: 'success',
-        ...result
-      });
+      res.status(201).json({ status: 'success', ...result });
     } catch (error) {
       next(error);
     }

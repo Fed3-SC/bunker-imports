@@ -1,50 +1,40 @@
-# ==============================================================
-# BUNKER IMPORTS — Dockerfile de Producción
-# Multi-stage / imagen ligera oficial de Node.js (Alpine)
-# ==============================================================
+# Imagen de producción en dos etapas. La configuración llega por variables
+# de entorno: .env, logs, uploads y tests quedan afuera (.dockerignore).
 
-FROM node:20-alpine AS base
+ARG NODE_VERSION=22-alpine
 
-# Instalar dependencias del sistema mínimas si fueran requeridas
+# Dependencias de producción
+FROM node:${NODE_VERSION} AS deps
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
+
+# Imagen final
+FROM node:${NODE_VERSION} AS runtime
+
 RUN apk add --no-cache tzdata
-ENV TZ=America/Argentina/Buenos_Aires
+ENV TZ=America/Argentina/Buenos_Aires \
+    NODE_ENV=production \
+    PORT=5000
 
 WORKDIR /app
 
-# Definir variables de entorno por defecto
-ENV NODE_ENV=production
-ENV PORT=5000
+COPY --from=deps --chown=node:node /app/node_modules ./node_modules
+COPY --chown=node:node package.json server.js index.html ./
+COPY --chown=node:node src-backend/ ./src-backend/
+COPY --chown=node:node src/ ./src/
+COPY --chown=node:node admin/ ./admin/
 
-# 1. Copiar manifiestos de paquetes e instalar dependencias de producción
-COPY package*.json ./
-RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
+# Se montan como volúmenes en docker-compose
+RUN mkdir -p uploads/users uploads/licenses uploads/receipts uploads/delivery-receipts logs \
+    && chown -R node:node uploads logs
 
-# 2. Copiar el código fuente y activos estáticos de la aplicación
-COPY server.js ./
-COPY src-backend/ ./src-backend/
-COPY admin/ ./admin/
-COPY src/ ./src/
-COPY index.html ./
-COPY README.md ./
-COPY .env.example ./
-
-# 3. Crear directorios persistentes de uploads y logs con permisos del usuario no-root
-RUN mkdir -p /app/uploads/users /app/uploads/licenses /app/uploads/delivery-receipts /app/uploads/receipts /app/logs \
-    && chown -R node:node /app
-
-# 4. Cambiar a usuario sin privilegios por seguridad
 USER node
 
-# 5. Declarar volúmenes persistentes para que uploads y logs no se pierdan al reiniciar
-VOLUME ["/app/uploads", "/app/logs"]
-
-# 6. Puerto expuesto
 EXPOSE 5000
 
-# 7. Healthcheck nativo del contenedor
-HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD wget --no-verbose --tries=1 --spider http://localhost:5000/api/health || exit 1
+# Con node porque la imagen alpine no trae curl
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||5000)+'/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 
-# 8. Comando de arranque
 CMD ["node", "server.js"]
-

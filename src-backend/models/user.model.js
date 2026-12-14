@@ -2,7 +2,7 @@
 
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
-const { ROLES } = require('../constants');
+const { ROLES, USER_DOCUMENT_TYPES, USER_STATUS } = require('../constants');
 
 const addressSchema = new mongoose.Schema({
   street: { type: String, default: '' },
@@ -19,9 +19,10 @@ const documentSchema = new mongoose.Schema({
   size: { type: Number, required: true },
   documentType: {
     type: String,
-    enum: ['identification', 'address_proof', 'tax_id', 'license', 'other'],
+    enum: USER_DOCUMENT_TYPES,
     required: true
   },
+  uploadedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   uploadedAt: { type: Date, default: Date.now }
 }, { _id: true });
 
@@ -58,8 +59,8 @@ const userSchema = new mongoose.Schema({
   },
   status: {
     type: String,
-    enum: ['active', 'inactive'],
-    default: 'active'
+    enum: Object.values(USER_STATUS),
+    default: USER_STATUS.ACTIVE
   },
   address: { type: addressSchema, default: () => ({}) },
   documents: { type: [documentSchema], default: [] }
@@ -67,18 +68,17 @@ const userSchema = new mongoose.Schema({
   timestamps: true
 });
 
-// Hashear contraseña antes de guardar en Mongoose 8/9 (async/await sin callback next)
+userSchema.index({ role: 1, createdAt: -1 });
+
 userSchema.pre('save', async function () {
   if (!this.isModified('password')) return;
   this.password = await bcrypt.hash(this.password, 10);
 });
 
-// Método para comparar contraseña
 userSchema.methods.comparePassword = async function (plainText) {
   return bcrypt.compare(plainText, this.password);
 };
 
-// No exponer contraseña en JSON
 userSchema.methods.toJSON = function () {
   const obj = this.toObject();
   delete obj.password;

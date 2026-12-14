@@ -5,20 +5,21 @@ const router = express.Router();
 const userController = require('../controllers/user.controller');
 const { authenticate, authorize } = require('../middlewares/auth.middleware');
 const { uploadSingle } = require('../middlewares/upload.middleware');
+const { loginLimiter, registerLimiter, sensitiveLimiter } = require('../middlewares/rate-limit.middleware');
 const { ROLES } = require('../constants');
 
-// Rutas públicas de autenticación
-router.post('/register', userController.register);
-router.post('/login', userController.login);
+// Autenticación (con límite de intentos)
+router.post('/register', registerLimiter, userController.register);
+router.post('/login', loginLimiter, userController.login);
 
-// Rutas autenticadas de usuario actual
+// Usuario actual
 router.get('/me', authenticate, userController.getCurrentUser);
 
-// Carga y gestión de documentos de usuario (Módulo 7)
-router.post('/:id/documents', authenticate, uploadSingle('document'), userController.uploadDocument);
+// Documentos (el propio usuario o el personal)
+router.post('/:id/documents', authenticate, sensitiveLimiter, uploadSingle('document', 'users'), userController.uploadDocument);
 router.get('/:id/documents', authenticate, userController.getDocuments);
 
-// Rutas de administración de usuarios
+// Administración de usuarios
 router.get('/couriers', authenticate, authorize(ROLES.ADMIN, ROLES.EDITOR), userController.getCouriers);
 router.get('/', authenticate, authorize(ROLES.ADMIN, ROLES.EDITOR), userController.getAll);
 router.get('/:id', authenticate, userController.getById);

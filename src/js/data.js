@@ -1,11 +1,8 @@
-// ============================================================
-// BUNKER IMPORTS — UNIFIED REACTIVE DATA LAYER (SINGLE SOURCE OF TRUTH)
-// Base de datos persistente compartida entre Tienda Pública y Panel Admin
-// ============================================================
+// Datos de la tienda guardados en localStorage, compartidos entre la tienda y el panel
 
 'use strict';
 
-// ─── KEYS DE ALMACENAMIENTO PERSISTENTE ─────────────────────
+// Keys de almacenamiento persistente
 const DB_KEYS = {
   SETTINGS: 'bunker_db_settings',
   PRODUCTS: 'bunker_db_products',
@@ -22,7 +19,7 @@ const DB_KEYS = {
   ADMINS: 'bunker_db_admins'
 };
 
-// ─── CONFIGURACIÓN POR DEFECTO ──────────────────────────────
+// Configuración por defecto
 const DEFAULT_SETTINGS = {
   siteName: 'Bunker Imports',
   tagline: 'Perfumes Árabes y de Diseñador 100% Originales',
@@ -65,7 +62,7 @@ const DEFAULT_SETTINGS = {
   }
 };
 
-// ─── MARCAS INICIALES ───────────────────────────────────────
+// Marcas iniciales
 const INITIAL_BRANDS = [
   {
     id: 'lattafa',
@@ -153,7 +150,7 @@ const INITIAL_BRANDS = [
   }
 ];
 
-// ─── CATEGORÍAS INICIALES ────────────────────────────────────
+// Categorías iniciales
 const INITIAL_CATEGORIES = [
   { id: 'arabes', name: 'Perfumes Árabes', slug: 'arabes', imageFile: 'cat-arabes.jpg', description: 'Fragancias de Dubai con notas de oud, ámbar, especias y vainilla. Duración extrema de 8 a 14 horas.', badge: 'Tendencia Mundial', status: 'active', order: 1 },
   { id: 'disenador', name: 'Perfumes de Diseñador', slug: 'disenador', imageFile: 'cat-disenador.jpg', description: 'Los grandes clásicos de las casas de moda italianas y francesas. Sofisticación comprobada.', badge: 'Clásicos de Lujo', status: 'active', order: 2 },
@@ -163,7 +160,7 @@ const INITIAL_CATEGORIES = [
   { id: 'ofertas', name: 'Ofertas & Promociones', slug: 'ofertas', imageFile: 'hero.jpg', description: 'Hasta 20% OFF en fragancias seleccionadas y 10% adicional pagando con transferencia.', badge: 'Descuentos Exclusivos', status: 'active', order: 6 }
 ];
 
-// ─── FAMILIAS OLFATIVAS ───────────────────────────────────────
+// Familias olfativas
 const FRAGRANCE_FAMILIES = [
   'Oriental Especiado',
   'Amaderado Oriental',
@@ -175,7 +172,7 @@ const FRAGRANCE_FAMILIES = [
   'Acuático Marino'
 ];
 
-// ─── PRODUCTOS INICIALES ──────────────────────────────────────
+// Productos iniciales
 const INITIAL_PRODUCTS = [
   {
     id: 'lattafa-9pm',
@@ -548,7 +545,7 @@ const INITIAL_PRODUCTS = [
   }
 ];
 
-// ─── PEDIDOS INICIALES (DEMO REALISTA PARA ANALYTICS) ────────
+// Pedidos iniciales (demo realista para analytics)
 const INITIAL_ORDERS = [
   {
     id: 'BK-94812',
@@ -646,7 +643,7 @@ const INITIAL_ORDERS = [
   }
 ];
 
-// ─── CLIENTES INICIALES ──────────────────────────────────────
+// Clientes iniciales
 const INITIAL_CUSTOMERS = [
   { id: 'c-1', name: 'Santiago Morales', email: 'santiago.m@gmail.com', phone: '+54 9 11 4455-8899', dni: '38.450.123', orderCount: 3, totalSpent: 280000, city: 'CABA', registeredAt: '2026-03-12' },
   { id: 'c-2', name: 'Valentina Rossi', email: 'valen.rossi@hotmail.com', phone: '+54 9 11 6789-1234', dni: '41.220.890', orderCount: 2, totalSpent: 350000, city: 'La Plata', registeredAt: '2026-04-05' },
@@ -654,7 +651,7 @@ const INITIAL_CUSTOMERS = [
   { id: 'c-4', name: 'Camila Larrea', email: 'camilalarrea@gmail.com', phone: '+54 9 11 3344-5566', dni: '39.800.444', orderCount: 1, totalSpent: 235000, city: 'CABA', registeredAt: '2026-09-29' }
 ];
 
-// ─── MOVIMIENTOS DE INVENTARIO INICIALES ──────────────────────
+// Movimientos de inventario iniciales
 const INITIAL_MOVEMENTS = [
   { id: 'mov-1', date: '2026-09-30 10:30', productName: '9PM Pour Homme', sku: 'LAT-9PM-100', delta: -1, newStock: 14, reason: 'Venta Pedido #BK-94812', user: 'Sistema E-commerce' },
   { id: 'mov-2', date: '2026-09-30 09:15', productName: 'Khamrah', sku: 'LAT-KHM-100', delta: -1, newStock: 8, reason: 'Venta Pedido #BK-94811', user: 'Sistema E-commerce' },
@@ -663,7 +660,7 @@ const INITIAL_MOVEMENTS = [
   { id: 'mov-5', date: '2026-09-25 11:30', productName: 'Asad Pour Homme', sku: 'LAT-ASD-100', delta: -3, newStock: 2, reason: 'Ajuste Stock Físico Showroom', user: 'Santiago (Admin)' }
 ];
 
-// ─── AUDITORÍA INICIAL ───────────────────────────────────────
+// Auditoría inicial
 const INITIAL_AUDIT_LOGS = [
   { id: 'aud-1', date: '2026-09-30 10:30', user: 'Sistema', role: 'SYSTEM', action: 'Descuento de Stock', target: '9PM Pour Homme', details: '-1 unidad por venta online #BK-94812' },
   { id: 'aud-2', date: '2026-09-30 08:00', user: 'Santiago', role: 'SUPER_ADMIN', action: 'Inicio de Sesión', target: 'Panel Admin', details: 'Ingreso exitoso desde 181.44.20.12' },
@@ -671,7 +668,7 @@ const INITIAL_AUDIT_LOGS = [
   { id: 'aud-4', date: '2026-09-26 14:10', user: 'Santiago', role: 'SUPER_ADMIN', action: 'Modificó Precio', target: 'Khamrah Lattafa', details: 'Precio actualizado a $105.000' }
 ];
 
-// ─── ADMIN USERS INICIALES ───────────────────────────────────
+// ADMIN users iniciales
 // Password default: 'bunker2026' -> sha256: f3c971b2a1971117ca81b565ef1600513ea5764752a6be2eb0f4d12ae289e414
 const INITIAL_ADMINS = [
   {
@@ -694,21 +691,21 @@ const INITIAL_ADMINS = [
   }
 ];
 
-// ─── PROMOCIONES Y CUPONES INICIALES ─────────────────────────
+// Promociones y cupones iniciales
 const INITIAL_PROMOTIONS = [
   { id: 'p-1', name: 'Cupón Bienvenida VIP', code: 'BUNKER10', type: 'percentage', value: 10, minPurchase: 0, startDate: '2026-01-01', endDate: '2026-12-31', status: 'active', uses: 45 },
   { id: 'p-2', name: 'Mes Árabe 15% OFF', code: 'ARABE15', type: 'percentage', value: 15, minPurchase: 100000, startDate: '2026-09-01', endDate: '2026-10-31', status: 'active', uses: 28 },
   { id: 'p-3', name: 'Bunker Black Week', code: 'BLACK20', type: 'percentage', value: 20, minPurchase: 150000, startDate: '2026-11-20', endDate: '2026-11-30', status: 'paused', uses: 0 }
 ];
 
-// ─── BANNERS INICIALES ───────────────────────────────────────
+// Banners iniciales
 const INITIAL_BANNERS = [
   { id: 'ban-1', title: 'Descubrí la Perfumería Árabe', subtitle: 'Fragancias exclusivas de Dubai con fijación extrema de 12+ horas.', imageFile: 'cat-arabes.jpg', ctaText: 'Explorar Colección', targetUrl: 'categoria.html?slug=arabes', status: 'active', order: 1 },
   { id: 'ban-2', title: 'Grandes Clásicos de Diseñador', subtitle: 'Armani, Valentino y Victoria’s Secret 100% Originales.', imageFile: 'cat-disenador.jpg', ctaText: 'Ver Diseñador', targetUrl: 'categoria.html?slug=disenador', status: 'active', order: 2 },
   { id: 'ban-3', title: '10% OFF con Transferencia Bancaria', subtitle: 'Aprovechá descuento directo en todo el catálogo de fragancias.', imageFile: 'hero.jpg', ctaText: 'Ver Ofertas', targetUrl: 'ofertas.html', status: 'active', order: 3 }
 ];
 
-// ─── REVIEWS INICIALES ───────────────────────────────────────
+// Reviews iniciales
 const INITIAL_REVIEWS = [
   { id: 'rev-1', productId: 'lattafa-9pm', productName: '9PM Pour Homme', author: 'Mariano G.', city: 'Palermo, CABA', rating: 5, date: '2026-09-24', comment: 'Increíble duración. Me lo puse a las 20hs para una cena y al día siguiente a la mañana todavía se sentía en la piel y la ropa. 100% original con celofán y batch code.', verified: true, status: 'published' },
   { id: 'rev-2', productId: 'lattafa-khamrah', productName: 'Khamrah', author: 'Facundo M.', city: 'San Isidro', rating: 5, date: '2026-09-27', comment: 'La presentación es descomunal y el aroma es exquisito. Huele a licor con dátiles y canela de la más alta pastelería francesa. Vale cada peso.', verified: true, status: 'published' },
@@ -716,7 +713,7 @@ const INITIAL_REVIEWS = [
   { id: 'rev-4', productId: 'armani-acqua-di-gio', productName: 'Acqua di Giò Parfum', author: 'Esteban F.', city: 'Recoleta', rating: 5, date: '2026-09-25', comment: 'El Acqua di Giò definitivo. El incienso le da una seriedad y duración que le faltaba a las versiones anteriores.', verified: true, status: 'published' }
 ];
 
-// ─── MÉTODOS DE ENVÍO INICIALES ─────────────────────────────
+// Métodos de envío iniciales
 const INITIAL_SHIPPING_METHODS = [
   {
     id: 'andreani-domicilio',
@@ -747,7 +744,7 @@ const INITIAL_SHIPPING_METHODS = [
   }
 ];
 
-// ─── MOTOR DE PERSISTENCIA Y SINCRONIZACIÓN ──────────────────
+// Motor de persistencia y sincronización
 function readStorage(key, fallback) {
   try {
     const val = localStorage.getItem(key);
@@ -786,10 +783,10 @@ function initializeDatabase() {
 
 initializeDatabase();
 
-// ─── DATA STORE UNIFICADO (API REACTIVA PARA TIENDA Y ADMIN) ─
+// Acceso a los datos para la tienda y el panel
 const DataStore = {
 
-  // ── SETTINGS ──
+  // Settings
   getSettings() {
     return readStorage(DB_KEYS.SETTINGS, DEFAULT_SETTINGS);
   },
@@ -801,7 +798,7 @@ const DataStore = {
     return updated;
   },
 
-  // ── PRODUCTS ──
+  // Products
   getAllProducts() {
     return readStorage(DB_KEYS.PRODUCTS, INITIAL_PRODUCTS);
   },
@@ -893,7 +890,7 @@ const DataStore = {
     return this.saveProduct(duplicated, adminUser);
   },
 
-  // ── STOCK & INVENTARIO ──
+  // Stock & inventario
   updateStock(productId, newQty, reason = 'Ajuste manual', adminUser = 'Admin') {
     const products = this.getAllProducts();
     const prod = products.find(p => p.id === productId);
@@ -941,7 +938,7 @@ const DataStore = {
     writeStorage(DB_KEYS.MOVEMENTS, movements.slice(0, 200)); // Mantener últimos 200
   },
 
-  // ── BULK PRICE MODIFICATION ──
+  // Bulk price modification
   bulkUpdatePrices(productIds, { type, value }, adminUser = 'Admin') {
     const products = this.getAllProducts();
     let updatedCount = 0;
@@ -966,7 +963,7 @@ const DataStore = {
     return updatedCount;
   },
 
-  // ── BRANDS ──
+  // Brands
   getAllBrands() {
     return readStorage(DB_KEYS.BRANDS, INITIAL_BRANDS);
   },
@@ -1008,7 +1005,7 @@ const DataStore = {
     return true;
   },
 
-  // ── CATEGORIES ──
+  // Categories
   getAllCategories() {
     return readStorage(DB_KEYS.CATEGORIES, INITIAL_CATEGORIES);
   },
@@ -1051,7 +1048,7 @@ const DataStore = {
     return true;
   },
 
-  // ── ORDERS ──
+  // Orders
   getAllOrders() {
     return readStorage(DB_KEYS.ORDERS, INITIAL_ORDERS);
   },
@@ -1174,7 +1171,7 @@ const DataStore = {
     return order;
   },
 
-  // ── CUSTOMERS ──
+  // Customers
   getAllCustomers() {
     return readStorage(DB_KEYS.CUSTOMERS, INITIAL_CUSTOMERS);
   },
@@ -1205,7 +1202,7 @@ const DataStore = {
     writeStorage(DB_KEYS.CUSTOMERS, customers);
   },
 
-  // ── PROMOTIONS ──
+  // Promotions
   getAllPromotions() {
     return readStorage(DB_KEYS.PROMOTIONS, INITIAL_PROMOTIONS);
   },
@@ -1243,7 +1240,7 @@ const DataStore = {
     return true;
   },
 
-  // ── BANNERS ──
+  // Banners
   getAllBanners() {
     return readStorage(DB_KEYS.BANNERS, INITIAL_BANNERS);
   },
@@ -1277,7 +1274,7 @@ const DataStore = {
     return true;
   },
 
-  // ── REVIEWS ──
+  // Reviews
   getAllReviews() {
     return readStorage(DB_KEYS.REVIEWS, INITIAL_REVIEWS);
   },
@@ -1297,7 +1294,7 @@ const DataStore = {
     return true;
   },
 
-  // ── SHIPPING METHODS ──
+  // Shipping methods
   getAllShippingMethods() {
     return readStorage(DB_KEYS.SHIPPING, INITIAL_SHIPPING_METHODS);
   },
@@ -1332,7 +1329,7 @@ const DataStore = {
     return true;
   },
 
-  // ── AUDIT LOGS ──
+  // Audit logs
   getAuditLogs() {
     return readStorage(DB_KEYS.AUDIT_LOGS, INITIAL_AUDIT_LOGS);
   },
@@ -1351,7 +1348,7 @@ const DataStore = {
     writeStorage(DB_KEYS.AUDIT_LOGS, logs.slice(0, 500));
   },
 
-  // ── ADMIN USERS ──
+  // Admin users
   getAllAdmins() {
     return readStorage(DB_KEYS.ADMINS, INITIAL_ADMINS);
   },
@@ -1379,7 +1376,7 @@ const DataStore = {
     return saved;
   },
 
-  // ── CONSULTAS & FILTRADO TIENDA PÚBLICA ──
+  // Consultas & filtrado tienda pública
   filterProducts({
     brand = null,
     gender = null,
@@ -1501,7 +1498,7 @@ const DataStore = {
     ).slice(0, 8);
   },
 
-  // ── HELPERS DE PRECIOS & FINANCIACIÓN ──
+  // Helpers de precios & financiación
   formatPrice(amount) {
     if (typeof amount !== 'number') return '$0';
     return `$${amount.toLocaleString('es-AR')}`;
@@ -1553,7 +1550,7 @@ const DataStore = {
   }
 };
 
-// ─── FINDER LOGIC (RECOMENDADOR DE FRAGANCIAS) ─────────────────
+// Finder logic (recomendador de fragancias)
 const FINDER_LOGIC = {
   recommend({ gender, style, occasion, preference }) {
     let results = DataStore.getActiveProducts();
@@ -1591,7 +1588,7 @@ const FINDER_LOGIC = {
   }
 };
 
-// ─── SERVICIO DE AUTENTICACIÓN ADMIN ─────────────────────────
+// Servicio de autenticación ADMIN
 const AuthService = {
   SESSION_KEY: 'bunker_admin_session',
 
@@ -1722,7 +1719,7 @@ const AuthService = {
   }
 };
 
-// ─── RESOLUCIÓN UNIVERSAL DE RUTAS ────────────────────────────
+// Resolución universal de rutas
 function getAssetPath(filename) {
   if (!filename) return '';
   if (filename.startsWith('http://') || filename.startsWith('https://') || filename.startsWith('data:')) {

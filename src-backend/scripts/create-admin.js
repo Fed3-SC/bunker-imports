@@ -1,6 +1,6 @@
 'use strict';
 
-const connectDB = require('../config/database');
+const { connectDB, disconnectDB } = require('../config/database');
 const config = require('../config/env.config');
 const User = require('../models/user.model');
 const { ROLES } = require('../constants');
@@ -11,9 +11,12 @@ async function createAdmin() {
     await connectDB();
 
     const adminEmail = config.admin.email;
+    // En producción la contraseña inicial es obligatoria (nunca un valor por defecto)
+    if (config.isProduction && !config.admin.password) {
+      throw new Error('Definí ADMIN_INITIAL_PASSWORD para crear el administrador en producción.');
+    }
     const adminPassword = config.admin.password || 'Admin123!';
 
-    // Verificar si ya existe
     let admin = await User.findOne({ email: adminEmail });
 
     if (admin) {
@@ -41,10 +44,10 @@ async function createAdmin() {
       logger.info(`Administrador inicial creado exitosamente: ${adminEmail}`);
     }
 
-    // Crear o asegurar repartidor demo para módulo de entregas
+    // Repartidor de demostración (solo fuera de producción)
     const courierEmail = 'courier@bunkerimports.com';
     let courier = await User.findOne({ email: courierEmail });
-    if (!courier) {
+    if (!courier && !config.isProduction) {
       await User.create({
         name: 'Carlos',
         lastName: 'Méndez',
@@ -63,10 +66,13 @@ async function createAdmin() {
       logger.info(`Repartidor demo creado exitosamente: ${courierEmail}`);
     }
 
-    logger.info('Proceso de creación de usuarios administrativos y repartidor completado.');
+    logger.info('Proceso de creación de usuarios administrativos completado.');
+    console.log(`Administrador listo: ${adminEmail}`);
+    await disconnectDB();
     process.exit(0);
   } catch (error) {
     logger.error(`Error al crear usuarios administrativos: ${error.message}`);
+    console.error(`Error al crear usuarios administrativos: ${error.message}`);
     process.exit(1);
   }
 }

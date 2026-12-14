@@ -5,12 +5,11 @@ const CustomError = require('../errors/CustomError');
 const logger = require('../logger/logger');
 
 const productService = {
-  // Catálogo público (sin costPrice) con paginación
   async getAll(filters = {}, pagination = {}) {
-    return productRepository.findAll(filters, pagination);
+    // Los productos inactivos nunca se muestran en la tienda
+    return productRepository.findAll({ ...filters, excludeInactive: true }, pagination);
   },
 
-  // Lista admin (incluye costPrice) con paginación
   async getAllAdmin(filters = {}, pagination = {}) {
     return productRepository.findAllAdmin(filters, pagination);
   },
@@ -34,17 +33,14 @@ const productService = {
   },
 
   async create(data) {
-    // Validar precio
     if (!data.price || Number(data.price) <= 0) {
       throw new CustomError('INVALID_PRICE');
     }
 
-    // Validar stock
     if (data.stock !== undefined && Number(data.stock) < 0) {
       throw new CustomError('INVALID_STOCK');
     }
 
-    // Generar slug si no viene
     if (!data.slug) {
       data.slug = slugify(data.name);
     }
@@ -61,6 +57,11 @@ const productService = {
     if (data.stock !== undefined && Number(data.stock) < 0) {
       throw new CustomError('INVALID_STOCK');
     }
+    // Campos internos que no se modifican por esta vía
+    if (data.slug === '') delete data.slug;
+    delete data._id;
+    delete data.createdAt;
+    delete data.updatedAt;
 
     const product = await productRepository.updateById(id, data);
     if (!product) throw new CustomError('PRODUCT_NOT_FOUND');
@@ -76,11 +77,14 @@ const productService = {
   },
 
   async updateStock(id, newStock, reason = 'Ajuste manual') {
-    if (newStock < 0) throw new CustomError('INVALID_STOCK');
+    const stock = Number(newStock);
+    if (newStock === undefined || newStock === null || newStock === '' || !Number.isInteger(stock) || stock < 0) {
+      throw new CustomError('INVALID_STOCK', 'El stock debe ser un número entero mayor o igual a cero.');
+    }
 
-    const product = await productRepository.updateStock(id, newStock);
+    const product = await productRepository.updateStock(id, stock);
     if (!product) throw new CustomError('PRODUCT_NOT_FOUND');
-    logger.info(`Stock actualizado: ${product.name} → ${newStock} unidades (${reason})`);
+    logger.info(`Stock actualizado: ${product.name} → ${stock} unidades (${String(reason).slice(0, 100)})`);
     return product;
   }
 };

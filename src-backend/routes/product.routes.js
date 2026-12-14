@@ -6,17 +6,17 @@ const productController = require('../controllers/product.controller');
 const { authenticate, authorize } = require('../middlewares/auth.middleware');
 const { ROLES } = require('../constants');
 
-// Rutas públicas (catálogo general)
+// Catálogo público (paginado, sin costPrice ni productos inactivos)
 router.get('/', productController.getAll);
 router.get('/slug/:slug', productController.getBySlug);
 
-// Rutas administrativas (deben ir antes de /:id para no colisionar)
+// Listado administrativo (debe ir antes de /:id)
 router.get('/admin', authenticate, authorize(ROLES.ADMIN, ROLES.EDITOR), productController.getAllAdmin);
 
-// Detalle público por ID
+// Detalle público
 router.get('/:id', productController.getById);
 
-// Operaciones de gestión protegidas
+// Gestión protegida del catálogo e inventario
 router.post('/', authenticate, authorize(ROLES.ADMIN, ROLES.EDITOR), productController.create);
 router.put('/:id', authenticate, authorize(ROLES.ADMIN, ROLES.EDITOR), productController.update);
 router.patch('/:id/stock', authenticate, authorize(ROLES.ADMIN, ROLES.EDITOR), productController.updateStock);

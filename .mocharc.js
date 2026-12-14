@@ -1,7 +1,8 @@
 'use strict';
 
 module.exports = {
-  timeout: 20000,
+  require: ['tests/env.js'],
+  timeout: 30000,
   exit: true,
   recursive: true,
   spec: ['tests/setup.js', 'tests/**/*.test.js']

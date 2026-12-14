@@ -1,11 +1,8 @@
-// ============================================================
-// BUNKER IMPORTS — APP CORE
-// Carrito, Favoritos, Búsqueda, Navbar, Drawer, Notificaciones
-// ============================================================
+// Lógica común de la tienda: carrito, favoritos, búsqueda, navbar y notificaciones
 
 'use strict';
 
-// ─── HELPER DE RUTA ─────────────────────────────────────────
+// Helper de ruta
 function resolvePageUrl(pageWithQuery) {
   const isInsidePages = window.location.pathname.includes('/pages/');
   if (pageWithQuery === 'index.html' || pageWithQuery === '') {
@@ -23,7 +20,7 @@ function resolveAssetUrl(filename) {
   return isInsidePages ? `../images/${clean}` : `src/images/${clean}`;
 }
 
-// ─── CART STORE (LOCALSTORAGE & EVENTOS) ─────────────────────
+// Cart store (localStorage & eventos)
 const Cart = (() => {
   const STORAGE_KEY = 'bunker_cart_v2';
 
@@ -105,7 +102,7 @@ const Cart = (() => {
   return { getItems, addItem, removeItem, updateQty, getCount, getSubtotal, clear };
 })();
 
-// ─── FAVORITES STORE ─────────────────────────────────────────
+// Favorites store
 const Favorites = (() => {
   const STORAGE_KEY = 'bunker_favorites_v2';
 
@@ -162,7 +159,7 @@ const Favorites = (() => {
   return { toggle, isFavorite, getAll, getCount, updateBadges };
 })();
 
-// ─── TOAST NOTIFICATIONS ─────────────────────────────────────
+// Toast notifications
 const Toast = (() => {
   let container = null;
 
@@ -202,7 +199,7 @@ const Toast = (() => {
   return { show };
 })();
 
-// ─── CART DRAWER ─────────────────────────────────────────────
+// Cart drawer
 const CartDrawer = (() => {
   let drawer = null;
   let backdrop = null;
@@ -320,7 +317,7 @@ const CartDrawer = (() => {
   return { open, close, render };
 })();
 
-// ─── LIVE SEARCH OVERLAY ─────────────────────────────────────
+// Live search overlay
 const Search = (() => {
   function open() {
     const overlay = document.getElementById('searchOverlay');
@@ -428,7 +425,7 @@ const Search = (() => {
   return { open, close, perform: performSearch, init };
 })();
 
-// ─── PRODUCT CARD BUILDER (COMPONENTIZADO) ────────────────────
+// Product card builder (componentizado)
 function buildProductCard(product, isSlide = false) {
   const isFav = Favorites.isFavorite(product.id);
   const currentPrice = `$${product.price.toLocaleString('es-AR')}`;
@@ -481,7 +478,7 @@ function buildProductCard(product, isSlide = false) {
   `;
 }
 
-// ─── CAROUSEL CONTROLLER ─────────────────────────────────────
+// Carousel controller
 const Carousel = (() => {
   function init(id) {
     const wrap = document.getElementById(id);
@@ -545,7 +542,7 @@ const Carousel = (() => {
   return { init };
 })();
 
-// ─── PERFUME FINDER (TEST INTERACTIVO) ───────────────────────
+// Perfume finder (test interactivo)
 const PerfumeFinder = (() => {
   let step = 0;
   let answers = {};
@@ -676,7 +673,7 @@ const PerfumeFinder = (() => {
   return { init, select, reset };
 })();
 
-// ─── FAQ ACCORDION ───────────────────────────────────────────
+// FAQ accordion
 function initFAQ() {
   document.querySelectorAll('.faq-question').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -688,7 +685,7 @@ function initFAQ() {
   });
 }
 
-// ─── NAVBAR CONTROLLER ───────────────────────────────────────
+// Navbar controller
 const Navbar = (() => {
   function init() {
     const navbar = document.getElementById('navbar');
@@ -727,7 +724,7 @@ const Navbar = (() => {
   return { init, updateBadges };
 })();
 
-// ─── REVEAL ON SCROLL ────────────────────────────────────────
+// Reveal on scroll
 const RevealObserver = (() => {
   function init() {
     if (!('IntersectionObserver' in window)) {
@@ -750,7 +747,7 @@ const RevealObserver = (() => {
   return { init };
 })();
 
-// ─── BACK TO TOP & NEWSLETTER ────────────────────────────────
+// Back to top & newsletter
 function initUtils() {
   // Back to top
   const btn = document.getElementById('backToTop');
@@ -789,7 +786,7 @@ function initUtils() {
   });
 }
 
-// ─── INICIALIZACIÓN GLOBAL ───────────────────────────────────
+// Inicialización global
 document.addEventListener('DOMContentLoaded', () => {
   Navbar.init();
   Search.init();

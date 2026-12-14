@@ -6,8 +6,8 @@ const app = require('../src-backend/app');
 const { createAndAuthUser } = require('./setup');
 const { ROLES } = require('../src-backend/constants');
 
-describe('Módulo de Usuarios y Autenticación — Tests Funcionales', () => {
-  it('Debe registrar un nuevo cliente correctamente (POST /api/users/register)', async () => {
+describe('Usuarios y autenticación', () => {
+  it('Debe registrar un nuevo cliente (POST /api/users/register)', async () => {
     const res = await request(app)
       .post('/api/users/register')
       .send({

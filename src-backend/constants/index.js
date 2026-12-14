@@ -1,6 +1,6 @@
 'use strict';
 
-// ─── ROLES DE USUARIO ────────────────────────────────────────
+// Roles de usuario
 const ROLES = Object.freeze({
   ADMIN: 'ADMIN',
   USER: 'USER',
@@ -8,14 +8,14 @@ const ROLES = Object.freeze({
   COURIER: 'COURIER'
 });
 
-// ─── ESTADOS DE PRODUCTOS ────────────────────────────────────
+// Estados de productos
 const PRODUCT_STATUS = Object.freeze({
   AVAILABLE: 'active',
   OUT_OF_STOCK: 'soldout',
   INACTIVE: 'inactive'
 });
 
-// ─── ESTADOS DE PEDIDOS ──────────────────────────────────────
+// Estados de pedidos
 const ORDER_STATUS = Object.freeze({
   PENDING: 'pending',
   PAID: 'paid',
@@ -36,7 +36,7 @@ const ORDER_STATUS_LABELS = Object.freeze({
   cancelled: 'Cancelado'
 });
 
-// ─── ESTADOS DE ENTREGAS ─────────────────────────────────────
+// Estados de entregas
 const DELIVERY_STATUS = Object.freeze({
   PENDING: 'pending',
   ASSIGNED: 'assigned',
@@ -47,7 +47,7 @@ const DELIVERY_STATUS = Object.freeze({
   CANCELLED: 'cancelled'
 });
 
-// ─── PRIORIDADES ─────────────────────────────────────────────
+// Prioridades
 const PRIORITY = Object.freeze({
   LOW: 'low',
   NORMAL: 'normal',
@@ -55,7 +55,7 @@ const PRIORITY = Object.freeze({
   URGENT: 'urgent'
 });
 
-// ─── MÉTODOS DE PAGO ─────────────────────────────────────────
+// Métodos de pago
 const PAYMENT_METHODS = Object.freeze({
   TRANSFER: 'transfer',
   CREDIT_CARD: 'credit_card',
@@ -71,7 +71,7 @@ const PAYMENT_METHOD_LABELS = Object.freeze({
   mercado_pago: 'Mercado Pago'
 });
 
-// ─── MÉTODOS DE ENVÍO ────────────────────────────────────────
+// Métodos de envío
 const SHIPPING_METHODS = Object.freeze({
   ANDREANI: 'andreani',
   STANDARD: 'andreani',
@@ -86,7 +86,7 @@ const SHIPPING_METHOD_LABELS = Object.freeze({
   showroom: 'Retiro Showroom Recoleta'
 });
 
-// ─── ESTADOS DE PAGO ─────────────────────────────────────────
+// Estados de pago
 const PAYMENT_STATUS = Object.freeze({
   PENDING: 'pending',
   CONFIRMED: 'confirmed',
@@ -95,14 +95,14 @@ const PAYMENT_STATUS = Object.freeze({
   REFUNDED: 'refunded'
 });
 
-// ─── GÉNEROS DE PRODUCTOS ────────────────────────────────────
+// Géneros de productos
 const GENDERS = Object.freeze({
   MASCULINO: 'masculino',
   FEMENINO: 'femenino',
   UNISEX: 'unisex'
 });
 
-// ─── FAMILIAS OLFATIVAS ──────────────────────────────────────
+// Familias olfativas
 const FRAGRANCE_FAMILIES = Object.freeze([
   'Oriental Especiado',
   'Amaderado Oriental',
@@ -114,7 +114,7 @@ const FRAGRANCE_FAMILIES = Object.freeze([
   'Acuático Marino'
 ]);
 
-// ─── TIPOS DE DOCUMENTOS Y COMPROBANTES (MÓDULO 7) ───────────
+// Tipos de documentos y comprobantes
 const DOCUMENT_TYPES = Object.freeze({
   IDENTIFICATION: 'identification',
   ADDRESS_PROOF: 'address_proof',
@@ -125,19 +125,89 @@ const DOCUMENT_TYPES = Object.freeze({
   OTHER: 'other'
 });
 
+// Tipos válidos según la entidad a la que se asocia el archivo
+const USER_DOCUMENT_TYPES = Object.freeze(['identification', 'address_proof', 'tax_id', 'license', 'other']);
+const ORDER_RECEIPT_TYPES = Object.freeze(['payment_receipt']);
+const DELIVERY_RECEIPT_TYPES = Object.freeze(['delivery_receipt']);
+
+// Estados de usuario
+const USER_STATUS = Object.freeze({
+  ACTIVE: 'active',
+  INACTIVE: 'inactive'
+});
+
+// Estados a los que puede pasar un pedido. Si el cliente retira en el
+// showroom, un pedido "ready" pasa directo a "delivered".
+const ORDER_STATUS_TRANSITIONS = Object.freeze({
+  pending: ['paid', 'cancelled'],
+  paid: ['preparing', 'cancelled'],
+  preparing: ['ready', 'cancelled'],
+  ready: ['shipped', 'delivered', 'cancelled'],
+  shipped: ['delivered'],
+  delivered: [],
+  cancelled: []
+});
+
+// Estados a los que puede pasar una entrega
+const DELIVERY_STATUS_TRANSITIONS = Object.freeze({
+  pending: ['assigned', 'cancelled'],
+  assigned: ['picked_up', 'in_transit', 'pending', 'cancelled'],
+  picked_up: ['in_transit', 'failed', 'cancelled'],
+  in_transit: ['delivered', 'failed'],
+  failed: ['assigned', 'pending', 'cancelled'],
+  delivered: [],
+  cancelled: []
+});
+
+// Costos de envío en pesos
+const SHIPPING_COSTS = Object.freeze({
+  express: 4500,
+  andreani: 2500,
+  showroom: 0
+});
+
+// Límites de paginación y cantidades
+const PAGINATION = Object.freeze({
+  DEFAULT_PAGE: 1,
+  DEFAULT_LIMIT: 10,
+  PRODUCTS_DEFAULT_LIMIT: 50,
+  MAX_LIMIT: 100
+});
+
+const ORDER_LIMITS = Object.freeze({
+  MAX_ITEMS: 30,
+  MAX_QTY_PER_ITEM: 20
+});
+
+const MOCK_LIMITS = Object.freeze({
+  MIN: 1,
+  MAX: 100,
+  SEED_MAX: 50
+});
+
 module.exports = {
   ROLES,
   PRODUCT_STATUS,
   ORDER_STATUS,
   ORDER_STATUS_LABELS,
+  ORDER_STATUS_TRANSITIONS,
   DELIVERY_STATUS,
+  DELIVERY_STATUS_TRANSITIONS,
   PRIORITY,
   PAYMENT_METHODS,
   PAYMENT_METHOD_LABELS,
   SHIPPING_METHODS,
   SHIPPING_METHOD_LABELS,
+  SHIPPING_COSTS,
   PAYMENT_STATUS,
   GENDERS,
   FRAGRANCE_FAMILIES,
-  DOCUMENT_TYPES
+  DOCUMENT_TYPES,
+  USER_DOCUMENT_TYPES,
+  ORDER_RECEIPT_TYPES,
+  DELIVERY_RECEIPT_TYPES,
+  USER_STATUS,
+  PAGINATION,
+  ORDER_LIMITS,
+  MOCK_LIMITS
 };

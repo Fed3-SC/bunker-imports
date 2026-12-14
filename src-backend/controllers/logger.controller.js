@@ -5,7 +5,6 @@ const logger = require('../logger/logger');
 const loggerController = {
   test(req, res, next) {
     try {
-      // Registrar en los 6 niveles exigidos por la pre-entrega 4
       logger.debug('Logger Test: Nivel DEBUG ejecutado correctamente.');
       logger.http('Logger Test: Nivel HTTP registrado.');
       logger.info('Logger Test: Nivel INFO registrado.');

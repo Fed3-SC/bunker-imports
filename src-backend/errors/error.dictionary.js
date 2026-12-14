@@ -1,10 +1,9 @@
 'use strict';
 
-// Diccionario centralizado de errores de la aplicación
-// Cada error tiene: código interno, mensaje y status HTTP
+// Errores de la aplicación: código, mensaje y status HTTP
 
 const ERROR_DICTIONARY = {
-  // ─── Autenticación y autorización ───
+  // Autenticación y autorización
   INVALID_CREDENTIALS: {
     code: 'INVALID_CREDENTIALS',
     message: 'Credenciales inválidas. Verificá tu email y contraseña.',
@@ -26,7 +25,7 @@ const ERROR_DICTIONARY = {
     status: 401
   },
 
-  // ─── Usuarios ───
+  // Usuarios
   USER_NOT_FOUND: {
     code: 'USER_NOT_FOUND',
     message: 'No se encontró el usuario solicitado.',
@@ -39,11 +38,11 @@ const ERROR_DICTIONARY = {
   },
   CANNOT_SELF_ASSIGN_ADMIN: {
     code: 'CANNOT_SELF_ASSIGN_ADMIN',
-    message: 'No podés asignarte el rol de administrador al registrarte.',
+    message: 'No podés asignarte un rol privilegiado (administrador, editor o repartidor) al registrarte.',
     status: 403
   },
 
-  // ─── Productos ───
+  // Productos
   PRODUCT_NOT_FOUND: {
     code: 'PRODUCT_NOT_FOUND',
     message: 'No se encontró el producto solicitado.',
@@ -60,7 +59,7 @@ const ERROR_DICTIONARY = {
     status: 400
   },
 
-  // ─── Pedidos ───
+  // Pedidos
   ORDER_NOT_FOUND: {
     code: 'ORDER_NOT_FOUND',
     message: 'No se encontró el pedido solicitado.',
@@ -86,8 +85,18 @@ const ERROR_DICTIONARY = {
     message: 'La cantidad debe ser mayor a cero.',
     status: 400
   },
+  PRODUCT_NOT_AVAILABLE: {
+    code: 'PRODUCT_NOT_AVAILABLE',
+    message: 'El producto no está disponible para la venta.',
+    status: 409
+  },
+  INVALID_STATUS_TRANSITION: {
+    code: 'INVALID_STATUS_TRANSITION',
+    message: 'El cambio de estado solicitado no está permitido.',
+    status: 409
+  },
 
-  // ─── Entregas ───
+  // Entregas
   DELIVERY_NOT_FOUND: {
     code: 'DELIVERY_NOT_FOUND',
     message: 'No se encontró la entrega solicitada.',
@@ -104,7 +113,7 @@ const ERROR_DICTIONARY = {
     status: 400
   },
 
-  // ─── Mocks ───
+  // Mocks
   INVALID_MOCK_QUANTITY: {
     code: 'INVALID_MOCK_QUANTITY',
     message: 'La cantidad debe ser un número entre 1 y 100.',
@@ -116,7 +125,7 @@ const ERROR_DICTIONARY = {
     status: 403
   },
 
-  // ─── Carga de Archivos y Documentos (Módulo 7) ───
+  // Carga de archivos
   FILE_REQUIRED: {
     code: 'FILE_REQUIRED',
     message: 'Se requiere un archivo para esta operación.',
@@ -148,11 +157,41 @@ const ERROR_DICTIONARY = {
     status: 400
   },
 
-  // ─── Validación y generales ───
+  // Validación y generales
   VALIDATION_ERROR: {
     code: 'VALIDATION_ERROR',
     message: 'Los datos enviados contienen errores.',
     status: 400
+  },
+  INVALID_ID: {
+    code: 'INVALID_ID',
+    message: 'El identificador enviado no tiene un formato válido.',
+    status: 400
+  },
+  INVALID_JSON: {
+    code: 'INVALID_JSON',
+    message: 'El cuerpo de la solicitud no es un JSON válido.',
+    status: 400
+  },
+  PAYLOAD_TOO_LARGE: {
+    code: 'PAYLOAD_TOO_LARGE',
+    message: 'El cuerpo de la solicitud excede el tamaño permitido.',
+    status: 413
+  },
+  DUPLICATE_KEY: {
+    code: 'DUPLICATE_KEY',
+    message: 'Ya existe un registro con ese valor único.',
+    status: 409
+  },
+  TOO_MANY_REQUESTS: {
+    code: 'TOO_MANY_REQUESTS',
+    message: 'Demasiadas solicitudes. Esperá unos minutos e intentá nuevamente.',
+    status: 429
+  },
+  DATABASE_UNAVAILABLE: {
+    code: 'DATABASE_UNAVAILABLE',
+    message: 'La base de datos no está disponible en este momento.',
+    status: 503
   },
   NOT_FOUND: {
     code: 'NOT_FOUND',

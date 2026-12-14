@@ -93,7 +93,13 @@ const productSchema = new mongoose.Schema({
   timestamps: true
 });
 
-// Auto-generar slug y gender por defecto si no vienen
+// Índices para el catálogo público (filtros y orden por destacados)
+productSchema.index({ status: 1, featured: -1, createdAt: -1 });
+productSchema.index({ brand: 1 });
+productSchema.index({ gender: 1 });
+productSchema.index({ category: 1 });
+
+// Slug y género por defecto
 productSchema.pre('validate', function () {
   if (!this.slug && this.name) {
     this.slug = this.name.toLowerCase()
@@ -107,7 +113,7 @@ productSchema.pre('validate', function () {
   }
 });
 
-// Actualizar estado automáticamente si el stock llega a 0 (sin callback next para Mongoose 8/9)
+// Sin stock pasa a agotado
 productSchema.pre('save', function () {
   if (this.stock <= 0 && this.status === PRODUCT_STATUS.AVAILABLE) {
     this.status = PRODUCT_STATUS.OUT_OF_STOCK;

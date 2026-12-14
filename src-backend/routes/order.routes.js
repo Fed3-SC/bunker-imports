@@ -5,17 +5,18 @@ const router = express.Router();
 const orderController = require('../controllers/order.controller');
 const { authenticate, authorize, optionalAuth } = require('../middlewares/auth.middleware');
 const { uploadSingle } = require('../middlewares/upload.middleware');
+const { sensitiveLimiter } = require('../middlewares/rate-limit.middleware');
 const { ROLES } = require('../constants');
 
-// Crear pedido: permite compra anónima (guest) o con usuario autenticado
-router.post('/', optionalAuth, orderController.create);
+// Checkout: compra como invitado o con usuario autenticado
+router.post('/', sensitiveLimiter, optionalAuth, orderController.create);
 
-// Consulta de código de pedido (para seguimiento de compra de cliente)
-router.get('/code/:code', orderController.getByCode);
+// Seguimiento por código de pedido (datos completos solo para el dueño o el personal)
+router.get('/code/:code', optionalAuth, orderController.getByCode);
 
-// Carga de comprobante de pago o transferencia (Módulo 7)
-router.post('/:id/receipt', optionalAuth, uploadSingle('receipt'), orderController.uploadReceipt);
-router.get('/:id/receipts', optionalAuth, orderController.getReceipts);
+// Comprobante de pago
+router.post('/:id/receipt', sensitiveLimiter, optionalAuth, uploadSingle('receipt', 'receipts'), orderController.uploadReceipt);
+router.get('/:id/receipts', authenticate, orderController.getReceipts);
 
 // Mis pedidos (usuario logueado)
 router.get('/my-orders', authenticate, orderController.getMyOrders);
